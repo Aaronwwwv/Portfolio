@@ -31,6 +31,9 @@ const projects = [
   },
 ];
 
+// Four bubbles of this size crowd a phone: they shrink there so the labels stay clear of each other
+if (window.innerWidth < 520) projects.forEach((project) => { project.radius = Math.round(project.radius * 0.74); });
+
 const DRIFT_FORCE = 0.00007; // per unit of mass, applied every step
 const CRUISE_SPEED = 0.8; // ambient drift; anything faster is a throw that decays back to it
 const THROW_DECAY = 0.987; // velocity kept per step above cruise speed

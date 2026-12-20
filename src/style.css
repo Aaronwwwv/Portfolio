@@ -137,7 +137,7 @@ p, li { max-width: var(--measure); }
 main > section { scroll-margin-top: var(--page-top); }
 /* Intro: swarm.js puts .is-intro on <html> while the swarm spells the intro words; <main> waits hidden and inert, the header stays usable, and the content fades back */
 main { transition: opacity 0.6s ease; }
-html.is-intro main { opacity: 0; visibility: hidden; pointer-events: none; transition: none; }
+html.is-card main, html.is-intro main { opacity: 0; visibility: hidden; pointer-events: none; transition: none; }
 .stack { display: grid; gap: 56px; }
 .stack > * { min-width: 0; }
 a { color: var(--accent-text); text-underline-offset: 3px; }
@@ -402,3 +402,5 @@ html.rv-on .exp-step.rv:nth-child(3), html.rv-on .small.rv:nth-child(3) { transi
 .cta:hover { filter: brightness(1.1); }
 .cta:active { scale: 0.97; }
 .cta:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+/* On a phone the four bubbles must all fit above the menu without scrolling */
+@media (max-width: 760px) { #bubble-stage { height: calc(100svh - var(--page-top) - var(--page-bottom) - 40px); min-height: 0; } }

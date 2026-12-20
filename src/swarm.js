@@ -169,6 +169,7 @@ window.addEventListener('section:change', ({ detail }) => {
   lastTitle = detail.title;
   if (!canvas) return;
   if (warp.tween) warp.pendingTitle = lastTitle;
+  else if (initialised && !introActive && lastTitle) playTitleCard(lastTitle);
   else setSwarmTitle(lastTitle);
 });
 
@@ -384,6 +385,7 @@ function absorbFrame(time, frames) {
 const introStagger = (count) => INTRO_SPREAD / Math.max(1, count - 1);
 const TITLE_TIMING = { stagger: () => STAGGER, min: DURATION_MIN, max: DURATION_MAX };
 const INTRO_TIMING = { stagger: introStagger, min: INTRO_DURATION_MIN, max: INTRO_DURATION_MAX };
+const CARD_TIMING = { stagger: (count) => 0.55 / Math.max(1, count - 1), min: 0.7, max: 1.1 };
 const REGROUP_TIMING = { stagger: introStagger, min: REGROUP_DURATION_MIN, max: REGROUP_DURATION_MAX };
 const INTRO_RELEASE = (INTRO_SWARM_MS + INTRO_FORM_MS + INTRO_HOLD_MS) / 1000; // s into the intro timeline
 
@@ -433,6 +435,7 @@ function releaseIntro() {
 function stop() {
   // A page title cutting the intro short brings the content back at once.
   if (timeline && timeline === introTimeline) endIntro();
+  if (timeline && timeline === cardTimeline) endCard();
   timeline?.kill();
   timeline = null;
   particles.forEach((particle) => { particle.free = true; });
@@ -483,6 +486,7 @@ export async function setSwarmTitle(text, { zone = 'band', hold = TITLE_HOLD_MS,
     return;
   }
   stop();
+  endCard();
   releaseAbsorbed();
   readLayout(); // the band height may change with the page
   const points = text ? sampleText(titleLines(text), zoneBox(zone)) : [];
@@ -496,6 +500,75 @@ export async function setSwarmTitle(text, { zone = 'band', hold = TITLE_HOLD_MS,
   if (points.length && ABSORB_THEMES.includes(document.documentElement.dataset.theme)) tl.call(beginAbsorb, null, at);
   else addDisperse(tl, at);
   timeline = tl;
+}
+
+// Title card, on each page change: the page waits hidden while the swarm spells its title big in the centre, holds it
+// for a moment, then the content fades in and the title settles into the band. A click or a key cuts it short.
+const CARD_CLASS = 'is-card';
+const CARD_HOLD_MS = 450;
+let initialised = false;
+let cardActive = false;
+let cardTimeline = null;
+let cardTimer = 0;
+
+function onCardKey(event) {
+  if (!SKIP_IGNORED_KEYS.includes(event.key)) releaseCard();
+}
+
+function endCard() {
+  if (!cardActive) return;
+  cardActive = false;
+  cardTimeline = null;
+  window.clearTimeout(cardTimer);
+  document.documentElement.classList.remove(CARD_CLASS);
+  window.removeEventListener('pointerdown', releaseCard, true);
+  window.removeEventListener('keydown', onCardKey, true);
+}
+
+function releaseCard() {
+  if (!cardActive) return;
+  endCard();
+  setSwarmTitle(lastTitle, { timing: REGROUP_TIMING });
+}
+
+async function playTitleCard(text) {
+  const request = ++requests;
+  // The new page must never show for a frame before the card: hide it now, then wait for the font
+  if (!cardActive) {
+    cardActive = true;
+    document.documentElement.classList.add(CARD_CLASS);
+    window.addEventListener('pointerdown', releaseCard, true);
+    window.addEventListener('keydown', onCardKey, true);
+  }
+  await loadTitleFont();
+  if (request !== requests || !canvas) return;
+  if (warp.tween) {
+    endCard();
+    warp.pendingTitle = text;
+    return;
+  }
+  stop();
+  releaseAbsorbed();
+  readLayout();
+  const points = sampleText(titleLines(text), zoneBox('center'));
+  if (!points.length) {
+    endCard();
+    setSwarmTitle(text);
+    return;
+  }
+  if (!cardActive) {
+    cardActive = true;
+    document.documentElement.classList.add(CARD_CLASS);
+    window.addEventListener('pointerdown', releaseCard, true);
+    window.addEventListener('keydown', onCardKey, true);
+  }
+  const tl = gsap.timeline();
+  tl.call(release, ['swarm'], 0);
+  const end = addForm(tl, 0, points, CARD_TIMING);
+  tl.call(releaseCard, null, end + CARD_HOLD_MS / 1000);
+  cardTimer = window.setTimeout(releaseCard, (end + CARD_HOLD_MS) / 1000 * 1000 + INTRO_FALLBACK_MS);
+  timeline = tl;
+  cardTimeline = tl;
 }
 
 async function playIntro() {
@@ -649,6 +722,9 @@ function tick(time, deltaTime) {
   const rBottom = (TORNADO_R_BOTTOM_PCT / 100) * width;
   const swayPhase = tornadoClock * 0.35 + 1.3 * Math.sin(tornadoClock * 0.17);
   const follow = 1 - (1 - TORNADO_FOLLOW) ** frames;
+  // A title held in the band scrolls with the page instead of sitting under the content
+  const held = (state === 'formed' || state === 'forming') && shown && shown.zone === 'band';
+  const scrollOffset = held ? -window.scrollY : 0;
 
   if (state === 'warp') {
     warpFrame(frames);
@@ -697,6 +773,7 @@ function tick(time, deltaTime) {
       else if (particle.y > height) particle.y -= height;
     }
     let { x, y } = particle;
+    y += scrollOffset;
     if (breathe) {
       const offset = BREATH * Math.sin(time * BREATH_SPEED + particle.phase);
       x += particle.breathX * offset;
@@ -743,6 +820,7 @@ export function initSwarm() {
   sampler = document.createElement('canvas');
   loadTitleFont();
   resize();
+  initialised = true;
 
   const small = window.innerWidth < SMALL_SCREEN;
   const count = small ? SMALL_PARTICLES : PARTICLES;
