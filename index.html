@@ -201,6 +201,11 @@
             <div class="meta">Excel, VBA · 2024 à 2025</div>
             <p>Un outil VBA calcule les taux de performance des équipes en quelques secondes au lieu de 30 minutes. Le reporting est passé de 15 à 5 minutes par collaborateur.</p>
           </div>
+          <div class="small">
+            <h3>Cointegration Arbitrage</h3>
+            <div class="meta">Python, scikit-learn · décembre 2026</div>
+            <p>Les rendements de 9 banques prédisent-ils celui de JPMorgan ? Aucun modèle ne bat la moyenne historique. <a class="small-link" href="#projets/cointegration">Voir la page</a></p>
+          </div>
         </div>
       </div>
     </div>
@@ -320,6 +325,50 @@
             <div><dt>Matières premières</dt><dd>8 <small>version initiale</small></dd></div>
             <div><dt>Équipe</dt><dd>6 <small>étudiants</small></dd></div>
             <div><dt>Showroom</dt><dd>6 avril 2027</dd></div>
+          </dl>
+        </aside>
+      </article>
+    </section>
+
+    <section id="projet-cointegration" class="detail-page" hidden>
+      <button type="button" class="back">Retour aux projets</button>
+      <article class="detail">
+        <div class="card">
+          <h2>Cointegration Arbitrage</h2>
+          <div class="meta">Projet de groupe, ESILV Machine Learning 2026, groupe 10 · décembre 2026 · avec Maël Paget et Ruben Salaun · Python, scikit-learn</div>
+
+          <h3>Question</h3>
+          <p>Les rendements de 9 grandes banques américaines peuvent-ils prédire le rendement logarithmique de JPMorgan le lendemain ?</p>
+
+          <h3>Données</h3>
+          <p>10 banques, 2015 à 2024, 2 516 jours de bourse, Yahoo Finance, fichier figé.</p>
+        </div>
+        <div class="card">
+          <h3>Méthode</h3>
+          <p>Rendements logarithmiques (tests ADF et KPSS). Découpe chronologique : entraînement 2015 à 2021, validation 2022, test 2023 et 2024, utilisé une seule fois. Trois contrôles contre les fuites d'information, dont un modèle qui triche volontairement (R² de 0,83). Validation glissante, test de Diebold-Mariano avec correction de Holm, intervalles par bootstrap par blocs.</p>
+
+          <h3>Modèles</h3>
+          <p>Ridge, Lasso, SVR linéaire, forêt aléatoire, gradient boosting, réseau de neurones, ensemble à poids égaux (Krauss, Do et Huck, 2017), classifieurs, cible relative, cointégration glissante, stratégie long/short avec 5 pb de frais.</p>
+        </div>
+        <div class="card">
+          <h3>Résultat</h3>
+          <p>Résultat négatif : aucun modèle ne bat la moyenne historique. Meilleur R² contre la moyenne historique : +0,59 %, avec des p corrigées d'au moins 0,869. Meilleur MCC : 0,064. Sharpe de 1,48 contre 1,43 pour acheter et garder, avec des intervalles qui se chevauchent. Sans la correction de Holm, deux modèles auraient eu l'air de gagner.</p>
+
+          <h3>Outils</h3>
+          <p>Projet réalisé avec l'assistance de Claude, déclarée dans PROMPT_LOG et AI_AUDIT du dépôt.</p>
+        </div>
+        <div class="card">
+          <h3>Liens</h3>
+          <p><a href="https://aaronwwwv.github.io/Cointegration-Arbitrage/" target="_blank" rel="noopener">Tableau de bord</a> · <a href="https://github.com/Aaronwwwv/Cointegration-Arbitrage" target="_blank" rel="noopener">Dépôt GitHub</a> · <a href="https://github.com/Aaronwwwv/Cointegration-Arbitrage/blob/master/report/Report_Group_10.pdf" target="_blank" rel="noopener">Rapport PDF</a></p>
+        </div>
+        <aside class="card ledger" aria-label="Chiffres Cointegration Arbitrage">
+          <span class="label">Chiffres</span>
+          <dl>
+            <div><dt>Jours de bourse</dt><dd>2 516</dd></div>
+            <div><dt>Banques</dt><dd>10</dd></div>
+            <div><dt>Meilleur R² contre la moyenne</dt><dd>+0,59 %</dd></div>
+            <div><dt>Meilleur MCC</dt><dd>0,064</dd></div>
+            <div><dt>Sharpe, meilleur modèle</dt><dd>1,48 <small>contre 1,43</small></dd></div>
           </dl>
         </aside>
       </article>

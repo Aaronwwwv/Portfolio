@@ -77,6 +77,19 @@
   --ok: #95CFAD;
   --warn: #E4BD7B;
 }
+/* Cointegration Arbitrage: the dashboard's black and glacier blue. Text on #000 / #0B0D10: ink 19.4 / 18.4, muted 11.4 / 10.8,
+   accent text 12.1 / 11.5 */
+[data-theme="cointegration"] {
+  --paper: #000000;
+  --sheet: #0B0D10;
+  --ink: #F5F5F7;
+  --muted: #B4B4BC;
+  --line: rgba(143, 211, 255, 0.22);
+  --accent: #8FD3FF;
+  --accent-2: #4AA8FF;
+  --accent-text: #8FD3FF;
+  --swarm-color: #8FD3FF;
+}
 [data-theme="admp"] {
   --paper: #12171A;
   --sheet: #1A2125;
@@ -290,6 +303,8 @@ button.back { justify-self: start; font: 500 14px/1.4 var(--body); color: var(--
 .small { padding-block: 22px; display: grid; gap: 8px; align-content: start; min-width: 0; }
 .small h3 { font-size: clamp(19px, 0.85rem + 0.6vw, 28px); }
 .small p { margin: 0; font-size: 0.92em; }
+/* The link to a detail page is a tap target of at least 44px */
+.small-link { display: inline-block; padding-block: 12px; }
 
 /* Contact: four large items in a 2 x 2 grid that takes the rest of the screen. A thin rule closes each row: every child
    is placed by hand so a rule shares its row's track (bottom-aligned, pushed 20px below the tallest item by a negative
@@ -322,7 +337,7 @@ button.back { justify-self: start; font: 500 14px/1.4 var(--body); color: var(--
    line in 104px and two lines in 168px; the menu becomes a column */
 @media (max-width: 520px) {
   :root { --title-band: 104px; }
-  :root[data-page="parcours"], :root[data-page="exp-tutorat"] { --title-band: 168px; }
+  :root[data-page="parcours"], :root[data-page="exp-tutorat"], :root[data-page="projet-cointegration"] { --title-band: 168px; }
   .menu { flex-direction: column; gap: 16px; align-items: flex-start; }
   .menu-btn { font-size: 22px; }
   .exp-stairs { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
