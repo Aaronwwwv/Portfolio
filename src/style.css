@@ -17,11 +17,17 @@
   --title-band: 120px; /* reserved 24px below the top of the viewport for the swarm's page title; swarm.js reads it */
   --title-gap: 48px; /* free space between the band and the page content, so the formed title keeps clear of the text */
   --page-top: calc(24px + var(--title-band) + var(--title-gap));
-  --page-bottom: 72px;
+  --page-bottom: 96px; /* clears the glass menu fixed at the foot of the screen */
   --gutter: clamp(20px, 5vw, 96px); /* page margin on each side */
   --wrap-max: 1680px; /* widest the content gets */
   --measure: 58ch; /* longest line of running text: at most about 78 characters of Jost, whose letters are narrower than its 0 */
   --page-min: calc(100svh - var(--page-top) - var(--page-bottom)); /* a page is at least as tall as the screen */
+  --accent-2: #8C6F3A; /* second colour of the orb */
+  --glass-fill: var(--accent-text); /* the liquid of the menu; text on it is --glass-on, 7:1 or better on every theme */
+  --glass-on: #0A0A0B;
+  --glass-rim: rgba(255, 255, 255, 0.42);
+  --glass-rim-2: rgba(255, 255, 255, 0.12);
+  --glass-spec: 0.2;
   color-scheme: dark;
 }
 
@@ -77,6 +83,19 @@
   --ok: #95CFAD;
   --warn: #E4BD7B;
 }
+/* Cointegration Arbitrage: the dashboard's black and glacier blue. Text on #000 / #0B0D10: ink 19.4 / 18.4, muted 11.4 / 10.8,
+   accent text 12.1 / 11.5 */
+[data-theme="cointegration"] {
+  --paper: #000000;
+  --sheet: #0B0D10;
+  --ink: #F5F5F7;
+  --muted: #B4B4BC;
+  --line: rgba(143, 211, 255, 0.22);
+  --accent: #8FD3FF;
+  --accent-2: #4AA8FF;
+  --accent-text: #8FD3FF;
+  --swarm-color: #8FD3FF;
+}
 [data-theme="admp"] {
   --paper: #12171A;
   --sheet: #1A2125;
@@ -95,7 +114,9 @@
   --edge-color: color-mix(in srgb, var(--sheet) 80%, var(--ink));
 }
 /* Light sheets: lightening toward the ink would darken them, so the edge goes toward the paper instead, short of white */
-[data-theme="auxiga"], [data-theme="mercor"] { --edge-color: color-mix(in srgb, var(--sheet) 50%, var(--paper)); }
+[data-theme="auxiga"], [data-theme="mercor"] { --edge-color: color-mix(in srgb, var(--sheet) 50%, var(--paper)); --glass-on: #FFFFFF; --glass-rim: rgba(255, 255, 255, 0.95); --glass-rim-2: rgba(0, 0, 0, 0.14); --glass-spec: 0.5; }
+[data-theme="sqkeys"] { --accent-2: #C2411D; --orb-gain: 0.33; } /* the grey paper has the least headroom for light under text */
+[data-theme="admp"] { --accent-2: #8A5522; }
 /* Shadow offsets a tilt moves, set on the element itself by experience.js and cards.js; not inherited, so a change
    restyles that element only */
 @property --shadow-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
@@ -290,6 +311,8 @@ button.back { justify-self: start; font: 500 14px/1.4 var(--body); color: var(--
 .small { padding-block: 22px; display: grid; gap: 8px; align-content: start; min-width: 0; }
 .small h3 { font-size: clamp(19px, 0.85rem + 0.6vw, 28px); }
 .small p { margin: 0; font-size: 0.92em; }
+/* The link to a detail page is a tap target of at least 44px */
+.small-link { display: inline-block; padding-block: 12px; }
 
 /* Contact: four large items in a 2 x 2 grid that takes the rest of the screen. A thin rule closes each row: every child
    is placed by hand so a rule shares its row's track (bottom-aligned, pushed 20px below the tallest item by a negative
@@ -306,7 +329,7 @@ button.back { justify-self: start; font: 500 14px/1.4 var(--body); color: var(--
 .contact-list > .contact-rule { grid-column: 1 / -1; align-self: end; margin-bottom: -21px; }
 
 @media (max-width: 760px) {
-  :root { --page-bottom: 56px; }
+  :root { --page-bottom: 88px; }
   .small-grid { grid-template-columns: minmax(0, 1fr); }
   .wrap, .stack { gap: 40px; }
   .contact-list { grid-template-columns: minmax(0, 1fr); align-content: start; }
@@ -322,7 +345,7 @@ button.back { justify-self: start; font: 500 14px/1.4 var(--body); color: var(--
    line in 104px and two lines in 168px; the menu becomes a column */
 @media (max-width: 520px) {
   :root { --title-band: 104px; }
-  :root[data-page="parcours"], :root[data-page="exp-tutorat"] { --title-band: 168px; }
+  :root[data-page="parcours"], :root[data-page="exp-tutorat"], :root[data-page="projet-cointegration"] { --title-band: 168px; }
   .menu { flex-direction: column; gap: 16px; align-items: flex-start; }
   .menu-btn { font-size: 22px; }
   .exp-stairs { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
@@ -337,4 +360,56 @@ button.back { justify-self: start; font: 500 14px/1.4 var(--body); color: var(--
   #theme-orbs span { animation: none; }
   .exp-step { animation: none; }
   .exp-link { transition: none; }
+}
+
+/* ---------- Liquid glass, haze and entrances, from the ML dashboard ---------- */
+/* Haze: one large blurred orb in the top right corner, spinning slowly; ambience.js drifts its brightness. It stays low
+   enough that text on the paper keeps 7:1 (the brightest it gets, 0.24, keeps the muted text at 7:1 or more on every dark theme, measured on the worst pixel), and it is off on the light themes, which have no headroom, and on RUGTRAAK, which has its own halos. */
+.orb { position: fixed; width: min(96vw, 1250px); aspect-ratio: 1; right: calc(min(96vw, 1250px) * -0.5); top: calc(min(96vw, 1250px) * -0.5); z-index: -5; pointer-events: none; opacity: 0.18; transition: opacity 1.4s ease-in-out; }
+.orb canvas { position: absolute; inset: 0; width: 100%; height: 100%; } /* painted and blurred once per theme by ambience.js: only a finished bitmap is rotated and faded */
+.orb .rim { animation: orb-spin 30s linear infinite; }
+@keyframes orb-spin { to { transform: rotate(360deg); } }
+/* Touch screens: the orb keeps its brightness drift but does not spin (a rotating masked layer is the costly part) */
+@media (hover: none) { .orb .rim { animation: none; } }
+[data-theme="auxiga"] .orb, [data-theme="mercor"] .orb, [data-theme="rugtraak"] .orb { display: none; }
+
+/* Top fade: the paper closes over the top of the screen once the page has scrolled; ambience.js sets its opacity */
+.topfade { position: fixed; left: 0; right: 0; top: 0; height: 150px; z-index: 15; pointer-events: none; opacity: 0; background: linear-gradient(var(--paper) 0%, color-mix(in srgb, var(--paper) 75%, transparent) 40%, transparent); }
+
+/* Glass: transparent, a lit rim at the top left, a darker inner bottom edge and a soft highlight. On Chromium glass.js adds
+   the edge refraction as a backdrop-filter; elsewhere it stays as this. */
+.lg { position: relative; isolation: isolate; background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.015) 45%, rgba(255, 255, 255, 0.05)); box-shadow: inset 1.5px 1.5px 0 var(--glass-rim), inset -1px -1px 0 var(--glass-rim-2), inset 0 -14px 24px -12px rgba(0, 0, 0, 0.6), 0 -1px 0 rgba(0, 0, 0, 0.5), 0 -10px 34px color-mix(in srgb, var(--paper) 40%, black); }
+.lg::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(120% 70% at 22% 0%, rgba(255, 255, 255, var(--glass-spec)), transparent 55%); mix-blend-mode: screen; z-index: 2; }
+/* Text scrolling behind the pill is dimmed by a tint of the paper and kept off the labels by a halo of the paper */
+.gmenu { background: linear-gradient(color-mix(in srgb, var(--paper) 58%, transparent), color-mix(in srgb, var(--paper) 58%, transparent)), linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.015) 45%, rgba(255, 255, 255, 0.05)); }
+.gmenu { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 2px; padding: 6px; border-radius: 999px; max-width: calc(100vw - 24px); transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1) 0.35s; }
+html.is-intro .gmenu { opacity: 0; pointer-events: none; transition: none; }
+.gmenu a { position: relative; z-index: 3; display: inline-grid; place-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; font: 500 15px/1 var(--body); letter-spacing: 0.01em; color: var(--ink); text-shadow: 0 0 8px var(--paper), 0 0 3px var(--paper); text-decoration: none; white-space: nowrap; flex-shrink: 0; transition: color 0.3s ease; }
+/* The bold width is reserved by a hidden copy, so the label never shifts the items when the weight changes */
+.gmenu a::after { content: attr(data-label); grid-area: 1 / 1; font-weight: 600; height: 0; visibility: hidden; overflow: hidden; }
+.gmenu a > span { grid-area: 1 / 1; }
+.gmenu a.on { font-weight: 600; color: var(--glass-on); text-shadow: none; transition: color 0.4s ease 0.45s; } /* the dark label waits for the liquid to arrive */
+.gmenu a:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 999px; }
+.gmenu canvas.liquid { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; border-radius: 999px; }
+/* The pill replaces the Retour link of the menu pages; Escape and the browser history still lead back */
+#back-home { display: none; }
+@media (max-width: 420px) { .gmenu a { padding: 0 10px; font-size: 14px; } }
+@media (hover: hover) and (pointer: fine) { .gmenu a:not(.on):hover { color: var(--accent-text); } }
+
+/* A light on the cards of the detail pages: the specular highlight of the glass, over the sheet and under the text */
+.detail .card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(120% 60% at 18% 0%, rgba(255, 255, 255, 0.06), transparent 55%); }
+[data-theme="auxiga"] .detail .card::after, [data-theme="mercor"] .detail .card::after { display: none; }
+.chart-box { position: relative; height: 270px; }
+.chart-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+@media (max-width: 520px) { .chart-box { height: 250px; } }
+
+/* Entrances: a block rises into place when it comes into view (ambience.js sets .in) and goes back when it leaves. Only
+   with the script on and no reduced motion; a block taller than the screen still shows from its first tenth. */
+html.rv-on .rv { opacity: 0; translate: 0 36px; transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), translate 1.1s cubic-bezier(0.16, 1, 0.3, 1); }
+html.rv-on .rv.in { opacity: 1; translate: 0 0; }
+html.rv-on .exp-step.rv:nth-child(2), html.rv-on .small.rv:nth-child(2) { transition-delay: 0.08s; }
+html.rv-on .exp-step.rv:nth-child(3), html.rv-on .small.rv:nth-child(3) { transition-delay: 0.16s; }
+@media (prefers-reduced-motion: reduce) {
+  .orb .rim { animation: none; }
+  .gmenu, .gmenu a { transition: none; }
 }

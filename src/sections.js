@@ -17,6 +17,7 @@ const TITLES = {
   'projet-rugtraak': 'RUGTRAAK',
   'projet-sqkeys': 'SQ KEYS',
   'projet-admp': 'ADMP',
+  'projet-cointegration': 'COINTEGRATION\nARBITRAGE',
   'exp-mercor': 'MERCOR',
   'exp-auxiga': 'AUXIGA',
   'exp-tutorat': 'AARON\nTUTORAT',
@@ -29,6 +30,7 @@ const THEMES = {
   'projet-rugtraak': 'rugtraak',
   'projet-sqkeys': 'sqkeys',
   'projet-admp': 'admp',
+  'projet-cointegration': 'cointegration',
 };
 // Pages with detail pages: the id prefix of their details and the list the details replace.
 const DETAILS = {
@@ -151,7 +153,7 @@ function onKeyDown(event) {
 }
 
 // The warp into an experience starts from the middle of the link that was clicked (or activated from the keyboard).
-document.querySelectorAll('a.exp-link').forEach((link) => {
+document.querySelectorAll('a.exp-link, a.small-link').forEach((link) => {
   link.addEventListener('click', () => {
     const box = link.getBoundingClientRect();
     pendingOrigin = { x: box.left + box.width / 2, y: box.top + box.height / 2 };

@@ -1,0 +1,276 @@
+import gsap from 'gsap';
+
+// Bottom pill menu in liquid glass, ported from the ML dashboard. The pill is transparent and only bends what passes behind
+// it (Chromium: an edge-refraction map used as backdrop-filter; other browsers keep the transparent pill with its rim).
+// A liquid stadium in the page's accent travels to the active item, drawn as blurred blobs thresholded on a canvas at
+// device resolution. The liquid is redrawn only while it moves, from the shared gsap.ticker; nothing runs at rest.
+const NB = 5; // blobs of the liquid, each a little smaller and later than the one before
+const LAG = 0.07; // share of the move a blob waits per index
+const MOVE_S = 0.9; // s, one move of the liquid
+const SMOOTH_LO = 92; // alpha band the blurred blobs are thresholded over
+const SMOOTH_HI = 140;
+const MAX_DPR = 2;
+
+const root = document.documentElement;
+const menu = document.getElementById('gmenu');
+const links = [...menu.querySelectorAll('a')];
+const canvas = document.getElementById('liquid');
+const context = canvas.getContext('2d', { willReadFrequently: true });
+const blurCanvas = document.createElement('canvas');
+const blurContext = blurCanvas.getContext('2d', { willReadFrequently: true });
+const defs = document.getElementById('lenses');
+const colourProbe = document.createElement('canvas');
+colourProbe.width = 1;
+colourProbe.height = 1;
+const probe = colourProbe.getContext('2d', { willReadFrequently: true });
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const chromium = !!navigator.userAgentData?.brands?.some((brand) => /Chromium/.test(brand.brand));
+
+// Page ids set by sections.js on <html data-page>, mapped to the item they belong to.
+const itemOf = (page) => (page.startsWith('projet-') ? 'projets' : page.startsWith('exp-') ? 'parcours' : page);
+const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const smooth = (a) => (a <= SMOOTH_LO ? 0 : a >= SMOOTH_HI ? 1 : ((a - SMOOTH_LO) / (SMOOTH_HI - SMOOTH_LO)) ** 2 * (3 - (2 * (a - SMOOTH_LO)) / (SMOOTH_HI - SMOOTH_LO)));
+
+/* 1. Lens: the displacement map of the pill, one SVG filter */
+let lensCount = 0;
+function lens(element) {
+  if (!chromium) return;
+  const box = element.getBoundingClientRect();
+  const w = Math.max(2, Math.round(box.width));
+  const h = Math.max(2, Math.round(box.height));
+  const map = document.createElement('canvas');
+  map.width = w;
+  map.height = h;
+  const g = map.getContext('2d');
+  const image = g.createImageData(w, h);
+  const radius = h / 2;
+  const edge = Math.min(22, h * 0.42);
+  for (let y = 0; y < h; y += 1) {
+    for (let x = 0; x < w; x += 1) {
+      const cx = Math.min(Math.max(x, radius), w - radius);
+      const cy = Math.min(Math.max(y, radius), h - radius);
+      let dx;
+      let dy;
+      let d;
+      if ((cx !== x || cy !== y) && (x < radius || x > w - radius)) {
+        const vx = x - cx;
+        const vy = y - cy;
+        const l = Math.hypot(vx, vy) || 1;
+        d = radius - l;
+        dx = -vx / l;
+        dy = -vy / l;
+      } else {
+        const m = [x, w - 1 - x, y, h - 1 - y];
+        const k = m.indexOf(Math.min(...m));
+        d = m[k];
+        dx = [1, -1, 0, 0][k];
+        dy = [0, 0, 1, -1][k];
+      }
+      const s = Math.max(0, 1 - Math.max(0, d) / edge) ** 2.2;
+      const i = (y * w + x) * 4;
+      image.data[i] = 128 + dx * s * 127;
+      image.data[i + 1] = 128 + dy * s * 127;
+      image.data[i + 2] = 128;
+      image.data[i + 3] = 255;
+    }
+  }
+  g.putImageData(image, 0, 0);
+  lensCount += 1;
+  const id = `lens${lensCount}`;
+  const channel = (scale, c, matrix) => `<feDisplacementMap in="SourceGraphic" in2="m" scale="${scale}" xChannelSelector="R" yChannelSelector="G" result="d${c}"/><feColorMatrix in="d${c}" result="c${c}" values="${matrix}"/>`;
+  defs.insertAdjacentHTML('beforeend', `<filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${map.toDataURL()}" x="0" y="0" width="${w}" height="${h}" result="m" preserveAspectRatio="none"/>${channel(-26, 'r', '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0')}${channel(-30, 'g', '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0')}${channel(-34, 'b', '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0')}<feComposite in="cr" in2="cg" operator="arithmetic" k2="1" k3="1" result="rg"/><feComposite in="rg" in2="cb" operator="arithmetic" k2="1" k3="1"/></filter>`);
+  element.style.backdropFilter = `url(#${id})`;
+  element.style.webkitBackdropFilter = `url(#${id})`;
+}
+function buildLens() {
+  defs.innerHTML = '';
+  lensCount = 0;
+  lens(menu);
+}
+
+/* 2. Liquid */
+let width = 0;
+let height = 0;
+let ratio = 1;
+let fill = [201, 169, 106];
+let output = null;
+const blobs = Array.from({ length: NB }, () => ({ x: 0, y: 0, w: 0, h: 0 }));
+const origin = Array.from({ length: NB }, () => ({ x: 0, y: 0, w: 0, h: 0 }));
+const target = { x: 0, y: 0, w: 0, h: 0 };
+let moveStart = 0;
+let moving = false;
+let active = -1;
+
+// The accent as the liquid's fill, read through a canvas so any CSS colour syntax gives exact RGB
+function readFill() {
+  const value = getComputedStyle(root).getPropertyValue('--glass-fill').trim();
+  if (!value) return;
+  probe.clearRect(0, 0, 1, 1);
+  probe.fillStyle = '#000';
+  probe.fillStyle = value;
+  probe.fillRect(0, 0, 1, 1);
+  const d = probe.getImageData(0, 0, 1, 1).data;
+  fill = [d[0], d[1], d[2]];
+}
+
+function sizeLiquid() {
+  const box = menu.getBoundingClientRect();
+  ratio = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+  width = Math.round(box.width * ratio);
+  height = Math.round(box.height * ratio);
+  canvas.width = width;
+  canvas.height = height;
+  blurCanvas.width = width;
+  blurCanvas.height = height;
+  output = context.createImageData(width, height);
+}
+
+function rectOf(index) {
+  const m = menu.getBoundingClientRect();
+  const r = links[index].getBoundingClientRect();
+  return { x: r.left - m.left + r.width / 2, y: r.top - m.top + r.height / 2, w: r.width + 4, h: r.height - 6 };
+}
+
+function draw() {
+  if (!width || !output) return;
+  const D = ratio;
+  const blur = 5 * D;
+  // Only the strip the blobs cover (and the blur around it) is blurred, read and thresholded
+  let minX = width;
+  let maxX = 0;
+  for (let k = 0; k < NB; k += 1) {
+    const s = blobs[k];
+    if (s.w <= 0) continue;
+    minX = Math.min(minX, (s.x - s.w / 2) * D);
+    maxX = Math.max(maxX, (s.x + s.w / 2) * D);
+  }
+  const margin = Math.ceil(blur * 3);
+  const x0 = Math.max(0, Math.floor(minX) - margin);
+  const x1 = Math.min(width, Math.ceil(maxX) + margin);
+  const bw = x1 - x0;
+  if (bw <= 0) return;
+  blurContext.setTransform(1, 0, 0, 1, 0, 0);
+  blurContext.clearRect(0, 0, width, height);
+  blurContext.filter = `blur(${blur}px)`;
+  blurContext.fillStyle = '#fff';
+  for (let k = 0; k < NB; k += 1) {
+    const s = blobs[k];
+    const w = s.w * (k ? 1 - k * 0.16 : 1) * D;
+    const h = s.h * (k ? 1 - k * 0.1 : 1) * D;
+    if (w <= 0 || h <= 0) continue;
+    blurContext.beginPath();
+    blurContext.roundRect(s.x * D - w / 2, s.y * D - h / 2, w, h, h / 2);
+    blurContext.fill();
+  }
+  blurContext.filter = 'none';
+  const src = blurContext.getImageData(x0, 0, bw, height).data;
+  const o = output.data;
+  const stride = bw * 4;
+  const offset = Math.round(2 * D) * stride;
+  const R = fill[0];
+  const G = fill[1];
+  const B = fill[2];
+  for (let i = 3; i < src.length; i += 4) {
+    const a = src[i];
+    // Row and column of this pixel in the full-width output
+    const at = i - 3;
+    const row = (at / stride) | 0;
+    const j = (row * width + x0 + ((at - row * stride) >> 2)) * 4;
+    if (a <= SMOOTH_LO) { o[j + 3] = 0; continue; }
+    const m = smooth(a);
+    const up = i - offset >= 0 ? smooth(src[i - offset]) : 0;
+    const down = i + offset < src.length ? smooth(src[i + offset]) : 0;
+    const hi = Math.max(0, m - up) * 0.55;
+    const lo = Math.max(0, m - down) * 0.32;
+    o[j] = R + (255 - R) * hi - R * lo;
+    o[j + 1] = G + (255 - G) * hi - G * lo;
+    o[j + 2] = B + (255 - B) * hi - B * lo;
+    o[j + 3] = 255 * m;
+  }
+  context.clearRect(0, 0, width, height);
+  context.putImageData(output, 0, 0, x0, 0, bw, height);
+}
+
+function tick(time) {
+  const raw = (time - moveStart) / MOVE_S;
+  const u = Math.min(1, raw);
+  for (let k = 0; k < NB; k += 1) {
+    const lag = Math.max(0, Math.min(1, (u - k * LAG) / (1 - k * LAG)));
+    const e = easeInOut(lag);
+    const f = origin[k];
+    const s = blobs[k];
+    s.x = f.x + (target.x - f.x) * e;
+    s.y = f.y + (target.y - f.y) * e;
+    s.w = f.w + (target.w - f.w) * e;
+    s.h = f.h + (target.h - f.h) * e;
+  }
+  draw();
+  if (raw >= 1) stop(); // every blob has landed at u = 1
+}
+function stop() {
+  moving = false;
+  gsap.ticker.remove(tick);
+}
+
+// A move starts from the blobs where they are now, so a move cut short by another one flows on
+function setActive(index) {
+  if (index === active || index < 0) return;
+  active = index;
+  links.forEach((link, k) => {
+    link.classList.toggle('on', k === index);
+    if (k === index) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  Object.assign(target, rectOf(index));
+  readFill();
+  if (reducedMotion.matches || !width) {
+    blobs.forEach((s) => Object.assign(s, target));
+    draw();
+    return;
+  }
+  for (let k = 0; k < NB; k += 1) Object.assign(origin[k], blobs[k]);
+  moveStart = gsap.ticker.time;
+  if (!moving) {
+    moving = true;
+    gsap.ticker.add(tick);
+  }
+}
+
+function currentIndex() {
+  const page = itemOf(root.dataset.page || 'accueil');
+  return Math.max(0, links.findIndex((link) => link.dataset.page === page));
+}
+
+// Place the liquid under the active item at once (start and resize)
+function snap() {
+  stop();
+  sizeLiquid();
+  buildLens();
+  readFill();
+  const index = Math.max(0, active);
+  Object.assign(target, rectOf(index));
+  blobs.forEach((s) => Object.assign(s, target));
+  draw();
+}
+
+window.addEventListener('section:change', () => {
+  readFill();
+  setActive(currentIndex());
+  if (!moving) draw(); // a theme change recolours a liquid at rest
+});
+
+let resizeTimer = 0;
+window.addEventListener('resize', () => {
+  window.clearTimeout(resizeTimer);
+  resizeTimer = window.setTimeout(snap, 200);
+});
+
+// Item widths depend on the font, so everything is measured once it has loaded
+const start = () => {
+  active = currentIndex();
+  links.forEach((link, k) => link.classList.toggle('on', k === active));
+  links[active]?.setAttribute('aria-current', 'page');
+  snap();
+};
+if (document.fonts?.ready) document.fonts.ready.then(() => requestAnimationFrame(start));
+else start();
