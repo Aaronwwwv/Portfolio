@@ -24,7 +24,15 @@ const projects = [
     slug: 'admp', name: 'ADMP', radius: 90,
     logo: { src: new URL('./assets/logos/admp.jpeg', import.meta.url).href, cx: 731, cy: 302, r: 259, cutBelow: 472, blend: 'source-over' },
   },
+  // No brand: two price paths drawn for the project, the pair that stays together in a cointegrated spread
+  {
+    slug: 'cointegration', name: 'Cointegration', radius: 80,
+    logo: { src: new URL('./assets/logos/cointegration.svg', import.meta.url).href, cx: 200, cy: 200, r: 190, blend: 'source-over' },
+  },
 ];
+
+// Four bubbles of this size crowd a phone: they shrink there so the labels stay clear of each other
+if (window.innerWidth < 520) projects.forEach((project) => { project.radius = Math.round(project.radius * 0.74); });
 
 const DRIFT_FORCE = 0.00007; // per unit of mass, applied every step
 const CRUISE_SPEED = 0.8; // ambient drift; anything faster is a throw that decays back to it
@@ -56,7 +64,7 @@ const HIGHLIGHT_ARC_SPAN = 0.7; // rad, length of the arc along the bubble
 const HIGHLIGHT_GLOW = 'rgba(240, 230, 204, 0.1)';
 const HIGHLIGHT_GLOW_SIZE = 0.24; // radius of the soft ellipse along the rim, as a share of the bubble radius
 const HIGHLIGHT_GLOW_FLAT = 0.45; // its depth toward the centre, relative to its length
-const LABEL_FONT = '500 12px "JetBrains Mono", ui-monospace, monospace';
+const LABEL_FONT = '600 12px "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
 const LABEL_SPACING = 0.12; // em
 const LABEL_COLOR = '#F0E6CC';
 const LABEL_GAP = 18; // px between the bubble and the middle of its label

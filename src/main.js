@@ -14,5 +14,6 @@ import './strings.js';
 import './glass.js';
 import './ambience.js';
 import './chart.js';
+import './fan.js';
 
 initSwarm();

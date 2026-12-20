@@ -14,8 +14,8 @@ const ROWS = [
 const AXIS_MAX = 0.7; // %
 const PLAY_S = 1.3; // s, bars growing in
 const HOVER_FOLLOW = 0.18; // share of the way to the hover target per frame at 60 fps
-const SANS = '"Jost", "Segoe UI", system-ui, sans-serif';
-const MONO = '"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace';
+const SANS = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif';
+const MONO = SANS;
 
 const box = document.getElementById('fig-r2');
 if (box) {

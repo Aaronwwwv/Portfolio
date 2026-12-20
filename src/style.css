@@ -11,9 +11,9 @@
   --swarm-color: #C9A96A; /* swarm.js reads it on each page change for the titles and the background */
   --ok: #7cc49a;
   --warn: #e0b46a;
-  --display: "Cinzel", Georgia, serif; /* swarm.js reads this family for the titles it spells */
-  --body: "Jost", "Segoe UI", system-ui, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --display: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif; /* swarm.js reads this family for the titles it spells */
+  --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: var(--body); /* the site has no monospace any more: small figures and dates use the body face with tabular numerals */
   --title-band: 120px; /* reserved 24px below the top of the viewport for the swarm's page title; swarm.js reads it */
   --title-gap: 48px; /* free space between the band and the page content, so the formed title keeps clear of the text */
   --page-top: calc(24px + var(--title-band) + var(--title-gap));
@@ -137,14 +137,15 @@ p, li { max-width: var(--measure); }
 main > section { scroll-margin-top: var(--page-top); }
 /* Intro: swarm.js puts .is-intro on <html> while the swarm spells the intro words; <main> waits hidden and inert, the header stays usable, and the content fades back */
 main { transition: opacity 0.6s ease; }
-html.is-intro main { opacity: 0; visibility: hidden; pointer-events: none; transition: none; }
+html.is-card main, html.is-intro main { opacity: 0; visibility: hidden; pointer-events: none; transition: none; }
 .stack { display: grid; gap: 56px; }
 .stack > * { min-width: 0; }
 a { color: var(--accent-text); text-underline-offset: 3px; }
 /* No double-tap zoom wait on what is tapped */
 a, button { touch-action: manipulation; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 2px; }
-h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: -0.022em; }
+body { font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
 .label { font: 500 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: -1px; padding: 0; border: 0; }
 /* The swarm spells these titles in the band, so the text stays for screen readers only; without the swarm they show as usual */
@@ -193,12 +194,6 @@ html.swarm-on .swarm-title-text { position: absolute; width: 1px; height: 1px; o
 /* Skip button of the intro, shown by swarm.js from 0.3 s until the intro ends */
 .skip-intro { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%); z-index: 10; font: 500 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink); background: none; border: 0; padding: 8px 12px; cursor: pointer; }
 
-/* Home menu: three links across the width at the foot of the screen, an underline that draws from the left on hover and on keyboard focus */
-/* One row: at this size the three labels are wider than the page below about 1700px, so a label breaks inside its column instead of the row wrapping */
-.menu { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: end; gap: 16px clamp(24px, 4vw, 80px); margin-top: auto; padding-top: clamp(24px, 6svh, 80px); }
-.menu-btn { position: relative; flex: 0 1 auto; text-wrap: balance; font: 700 clamp(28px, 4vw, 72px)/1.1 var(--display); text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink); text-decoration: none; padding-bottom: 4px; }
-.menu-btn::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 0.25s ease; }
-.menu-btn:focus-visible::after { transform: scaleX(1); }
 
 /* Home: the hero fills the screen, the tagline large at the top, the menu pushed to the bottom */
 #accueil { display: flex; flex-direction: column; }
@@ -207,25 +202,16 @@ html.swarm-on .swarm-title-text { position: absolute; width: 1px; height: 1px; o
 .lede { font-size: clamp(21px, 0.9rem + 1.3vw, 40px); line-height: 1.35; max-width: 40ch; margin: 0; }
 .contact { display: flex; flex-wrap: wrap; gap: 8px 28px; font: 400 clamp(14px, 0.75rem + 0.3vw, 18px)/1.5 var(--mono); color: var(--muted); }
 .contact span { user-select: all; }
-.goal { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; max-width: 54ch; color: var(--muted); margin: 0; }
 
-.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--accent); padding-bottom: 10px; }
+/* No rule under a heading: whitespace separates the blocks */
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .section-head h2 { font-size: clamp(24px, 1rem + 1.1vw, 40px); }
 /* The bubble stage heading is spelled by the swarm, so its rule would be a lone line across the page: none there */
-.section-head.is-plain { border-bottom: 0; padding-bottom: 0; }
 .meta { font: 400 clamp(13px, 0.7rem + 0.2vw, 16px)/1.5 var(--mono); color: var(--muted); max-width: 78ch; } /* monospace: 1ch is one character */
 .note { font-size: 14px; color: var(--muted); }
 
 .entry { padding-block: 22px; display: grid; gap: 8px; }
 
-/* Guitar strings: the long rules of the about and contact pages are 1px elements in the flow. strings.js reads their
-   colour, width and place, hides them with .strings-on on <html> and draws them on #strings-canvas, where the paint blob
-   can pluck them; touch screens and reduced motion keep the plain rules. */
-.section-head.has-string { border-bottom: 0; }
-.rule { --string-color: var(--accent); height: 1px; background: var(--string-color); }
-.rule.is-line { --string-color: var(--line); }
-html.strings-on .rule { background: transparent; }
-#strings-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
 .entry h3 { font-size: clamp(19px, 0.85rem + 0.6vw, 28px); }
 .entry ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; max-width: var(--measure); }
 /* About page: the two blocks share the screen height, the experience staircase at the bottom */
@@ -262,12 +248,11 @@ html.strings-on .rule { background: transparent; }
 /* On the paper, so the background effects of the themed pages never run under its label */
 button.back { justify-self: start; font: 500 14px/1.4 var(--body); color: var(--accent-text); background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; cursor: pointer; }
 /* Press feedback, on every input: the tap highlight is off, so these are what a finger sees */
-.exp-link:active, button.back:active, .menu-btn:active, .bubble:active { scale: 0.97; transition: scale 0.1s ease-out; }
+.exp-link:active, button.back:active, .bubble:active { scale: 0.97; transition: scale 0.1s ease-out; }
 /* Hover only where there is a real hover: on touch screens a tapped element would keep it */
 @media (hover: hover) and (pointer: fine) {
   #back-home:hover { color: var(--accent); }
   .skip-intro:hover { color: var(--accent); }
-  .menu-btn:hover::after { transform: scaleX(1); }
   .exp-link:hover { border-color: rgba(201, 169, 106, 0.6); }
   button.back:hover { border-color: var(--accent); }
 }
@@ -318,27 +303,16 @@ button.back { justify-self: start; font: 500 14px/1.4 var(--body); color: var(--
    is placed by hand so a rule shares its row's track (bottom-aligned, pushed 20px below the tallest item by a negative
    margin) instead of adding a track and a gap. The padding includes the 1px of the heading rule this grid replaced. */
 #contact { display: flex; flex-direction: column; }
-.contact-list { margin: 0; padding-top: 23px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: space-evenly; gap: clamp(28px, 5svh, 72px) clamp(28px, 4vw, 80px); flex: 1; }
+.contact-list { margin: 0; padding-top: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: space-evenly; gap: clamp(28px, 5svh, 72px) clamp(28px, 4vw, 80px); flex: 1; }
 .contact-list div { display: grid; gap: 6px; align-content: start; }
 .contact-list dd { margin: 0; font: 400 clamp(18px, 0.8rem + 1.2vw, 38px)/1.3 var(--mono); overflow-wrap: anywhere; }
 .contact-list dd span { user-select: all; }
-.contact-list > :nth-child(-n + 3) { grid-row: 1; }
-.contact-list > :nth-child(n + 4) { grid-row: 2; }
-.contact-list > :nth-child(3n + 1) { grid-column: 1; }
-.contact-list > :nth-child(3n + 2) { grid-column: 2; }
-.contact-list > .contact-rule { grid-column: 1 / -1; align-self: end; margin-bottom: -21px; }
 
 @media (max-width: 760px) {
   :root { --page-bottom: 88px; }
   .small-grid { grid-template-columns: minmax(0, 1fr); }
   .wrap, .stack { gap: 40px; }
   .contact-list { grid-template-columns: minmax(0, 1fr); align-content: start; }
-  /* One column: E-mail, LinkedIn and the first rule, then GitHub, Ville and the second rule. */
-  .contact-list > :nth-child(n) { grid-column: 1; }
-  .contact-list > :nth-child(1) { grid-row: 1; }
-  .contact-list > :nth-child(2), .contact-list > :nth-child(3) { grid-row: 2; }
-  .contact-list > :nth-child(4) { grid-row: 3; }
-  .contact-list > :nth-child(5), .contact-list > :nth-child(6) { grid-row: 4; }
 }
 
 /* Narrow screens: swarm.js starts the title below the Retour link and gives it the full width, so the band holds one
@@ -346,8 +320,6 @@ button.back { justify-self: start; font: 500 14px/1.4 var(--body); color: var(--
 @media (max-width: 520px) {
   :root { --title-band: 104px; }
   :root[data-page="parcours"], :root[data-page="exp-tutorat"], :root[data-page="projet-cointegration"] { --title-band: 168px; }
-  .menu { flex-direction: column; gap: 16px; align-items: flex-start; }
-  .menu-btn { font-size: 22px; }
   .exp-stairs { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
   .exp-step, .exp-step:nth-child(2) { grid-column: 1; }
   .exp-step:nth-child(2) { margin-left: 12%; }
@@ -413,3 +385,22 @@ html.rv-on .exp-step.rv:nth-child(3), html.rv-on .small.rv:nth-child(3) { transi
   .orb .rim { animation: none; }
   .gmenu, .gmenu a { transition: none; }
 }
+
+/* ---------- Home: a short statement and a fan of three cards, one for each page ---------- */
+.sub { margin: 0; max-width: 44ch; color: var(--muted); }
+.contact { gap: 6px 22px; }
+.fan { position: relative; margin: auto 0 84px; height: clamp(230px, 38svh, 360px); --spread: 9deg; --gap: clamp(150px, 19vw, 262px); }
+.fan-card { position: absolute; left: 50%; bottom: 0; width: clamp(156px, 19vw, 268px); aspect-ratio: 4 / 5; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: clamp(14px, 1.4vw, 22px); border-radius: 20px; color: var(--ink); text-decoration: none; background: linear-gradient(165deg, color-mix(in srgb, var(--sheet) 82%, var(--accent)), var(--sheet) 70%); border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line)); box-shadow: 0 22px 44px var(--shadow-color), inset 0 1px 0 var(--edge-color); --rot: calc((var(--i) - 1) * var(--spread)); --lift: 0px; transform-origin: 50% 150%; transform: translateX(calc(-50% + (var(--i) - 1) * var(--gap))) rotate(var(--rot)) translateY(var(--lift)); will-change: transform; }
+.fan-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(120% 60% at 20% 0%, rgba(255, 255, 255, 0.09), transparent 55%); }
+.fan-title { font: 700 clamp(22px, 1.1rem + 0.9vw, 34px)/1.1 var(--display); letter-spacing: -0.022em; }
+.fan-fact { font-size: clamp(13px, 0.7rem + 0.2vw, 16px); line-height: 1.35; color: var(--muted); }
+.fan-card:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; }
+.fan-card:active { filter: brightness(1.15); }
+@media (max-width: 520px) { .fan { --spread: 10deg; --gap: 84px; height: clamp(220px, 32svh, 280px); } .fan-card { width: 118px; padding: 12px; } .fan-title { font-size: 18px; } .fan-fact { font-size: 12px; } }
+
+.cta { display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; margin: 6px 0 4px; border-radius: 999px; background: var(--accent-text); color: var(--paper); font-weight: 600; text-decoration: none; transition: filter 0.2s, scale 0.12s; }
+.cta:hover { filter: brightness(1.1); }
+.cta:active { scale: 0.97; }
+.cta:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+/* On a phone the four bubbles must all fit above the menu without scrolling */
+@media (max-width: 760px) { #bubble-stage { height: calc(100svh - var(--page-top) - var(--page-bottom) - 40px); min-height: 0; } }
