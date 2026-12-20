@@ -13,6 +13,16 @@
 </head>
 <body>
 <div id="theme-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="orb" id="orb" aria-hidden="true"><canvas class="core"></canvas><canvas class="rim"></canvas></div>
+<div class="topfade" id="topfade" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="lenses"></defs></svg>
+<nav class="gmenu lg" id="gmenu" aria-label="Navigation">
+  <canvas class="liquid" id="liquid" aria-hidden="true"></canvas>
+  <a href="#accueil" data-page="accueil" data-label="Accueil"><span>Accueil</span></a>
+  <a href="#parcours" data-page="parcours" data-label="À propos"><span>À propos</span></a>
+  <a href="#projets" data-page="projets" data-label="Projets"><span>Projets</span></a>
+  <a href="#contact" data-page="contact" data-label="Contact"><span>Contact</span></a>
+</nav>
 <a class="back" id="back-home" href="#accueil" hidden>Retour</a>
 <button type="button" class="skip-intro" id="skip-intro" hidden>Passer</button>
 
@@ -356,6 +366,10 @@
 
           <h3>Outils</h3>
           <p>Projet réalisé avec l'assistance de Claude, déclarée dans PROMPT_LOG et AI_AUDIT du dépôt.</p>
+        </div>
+        <div class="card chart-card">
+          <h3>R² contre la moyenne historique, 2023 et 2024</h3>
+          <div class="chart-box" id="fig-r2"><canvas role="img" aria-label="R² contre la moyenne historique : gradient boosting +0,59 %, ensemble +0,30 %, forêt aléatoire +0,06 %, Ridge +0,04 %, SVR linéaire +0,02 %, réseau de neurones +0,01 %, Lasso 0 %. Aucune différence significative après correction de Holm."></canvas></div>
         </div>
         <div class="card">
           <h3>Liens</h3>
