@@ -11,6 +11,7 @@ import './projects-bubbles.js';
 import './experience.js';
 import './cards.js';
 import './strings.js';
+import './glass-gl.js';
 import './glass.js';
 import './ambience.js';
 import './chart.js';

@@ -447,3 +447,9 @@ html .exp-link:hover { border-color: color-mix(in srgb, var(--accent) 22%, trans
   70% { transform: translate3d(-4vmax, -26vh, 0) scale(0.92, 1.12) rotate(-2deg); }
   100% { transform: translate3d(4vmax, -58vh, 0) scale(1.12, 0.9) rotate(7deg); }
 }
+
+/* WebGL glass: the canvas paints the haze and the slabs; the cards keep only their text */
+#frame canvas.gl { position: absolute; left: calc(var(--fi, 0px) * -1); top: calc(var(--fi, 0px) * -1); display: block; }
+html.gl-on #frame i { display: none; }
+html.gl-on .fan-card { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.gl-on .fan-card::before, html.gl-on .fan-card::after { display: none; }

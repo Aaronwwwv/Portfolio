@@ -8,6 +8,7 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const INSET = 12; // px of paper around the window at the end
 const RADIUS = 30; // px
 const RANGE = 0.42; // share of the screen height scrolled to reach the end
+export const shift = { x: 0, y: 0 }; // the depth shift, read by the WebGL scene
 let value = 0;
 let running = false;
 // Depth: the three light layers sit at different distances. The pointer and the scroll shift them by different amounts,
@@ -39,6 +40,8 @@ function tick(time, deltaTime) {
   shiftY += (pointerY - shiftY) * slow;
   const scrollNow = window.scrollY / Math.max(1, window.innerHeight);
   shiftScroll += (scrollNow - shiftScroll) * slow;
+  shift.x = shiftX;
+  shift.y = shiftY + shiftScroll * 1.4;
   frame.style.setProperty('--px', shiftX.toFixed(4));
   frame.style.setProperty('--py', (shiftY + shiftScroll * 1.4).toFixed(4));
   const settled = Math.abs(goal - value) < 0.0005 && Math.abs(pointerX - shiftX) < 0.0008 && Math.abs(pointerY - shiftY) < 0.0008 && Math.abs(scrollNow - shiftScroll) < 0.0008;
