@@ -407,7 +407,7 @@ html.rv-on .exp-step.rv:nth-child(3), html.rv-on .small.rv:nth-child(3) { transi
 @media (max-width: 760px) { #bubble-stage { height: calc(100svh - var(--page-top) - var(--page-bottom) - 40px); min-height: 0; } }
 
 /* ---------- The frame: grainy blurred gradient in three colours, a window that shrinks on the home page ---------- */
-:root { --blob-1: var(--accent); --blob-2: #7A5CFF; --blob-3: #35C8C0; }
+:root { --blob-1: var(--accent); --blob-2: #2E6BFF; --blob-3: #6FB4FF; }
 #frame { position: fixed; inset: var(--fi, 0px); z-index: -3; overflow: hidden; border-radius: var(--fr, 0px); pointer-events: none; background: color-mix(in srgb, var(--paper) 92%, black); transition: opacity 0.6s ease; contain: paint; }
 html[data-theme]:not([data-theme="cointegration"]) #frame { opacity: 0; }
 html:not([data-theme]) .orb { display: none; }
@@ -453,3 +453,7 @@ html .exp-link:hover { border-color: color-mix(in srgb, var(--accent) 22%, trans
 html.gl-on #frame i { display: none; }
 html.gl-on .fan-card { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 html.gl-on .fan-card::before, html.gl-on .fan-card::after { display: none; }
+
+/* The menu is drawn as glass by the WebGL scene wherever that scene shows: no CSS tint, rim or SVG lens on top */
+html.gl-on:not([data-theme]) .gmenu, html.gl-on[data-theme="cointegration"] .gmenu { background: none; box-shadow: none; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.gl-on:not([data-theme]) .gmenu::after, html.gl-on[data-theme="cointegration"] .gmenu::after { display: none; }
