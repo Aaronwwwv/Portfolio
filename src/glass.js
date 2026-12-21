@@ -87,7 +87,7 @@ function buildLens() {
   defs.innerHTML = '';
   lensCount = 0;
   lens(menu);
-  document.querySelectorAll('.fan-card').forEach((card) => lens(card, 24, 64, -1.1, 1.6));
+  document.querySelectorAll('.fan-card').forEach((card) => lens(card, 26, 58, -2.4, 1.35));
 }
 
 /* 2. Liquid */

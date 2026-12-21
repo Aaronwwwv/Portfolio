@@ -37,7 +37,7 @@ if (fan && finePointer.matches && !reducedMotion.matches) {
       card.lift += dl * follow;
       // The nearest card straightens toward upright as it rises
       const straight = 1 - 0.55 * near * target;
-      card.element.style.setProperty('--rot', `${(card.rot * straight).toFixed(2)}deg`);
+      card.element.style.setProperty('--open', `${(34 * target * (over)).toFixed(1)}px`);
       card.element.style.setProperty('--hue', `${(40 + card.index * 70 + pointer * 80 * over).toFixed(1)}deg`);
       card.element.style.setProperty('--lift', `${card.lift.toFixed(1)}px`);
     }
