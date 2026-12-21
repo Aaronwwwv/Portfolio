@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { shift } from './frame.js';
+import { shift, frameShape } from './frame.js';
 
 // Real glass for the home cards. One WebGL canvas draws the whole background (the slow lava haze and fine contour
 // lines) and, on top of it, each card as a thick slab of glass: the middle is perfectly clear and flat, the rounded
@@ -12,19 +12,18 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 const VERTEX = 'attribute vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }';
-const FRAGMENT = `
+// Pass 1, the aurora: costly noise, but soft, so it is computed on a small texture (about a third of the screen in
+// each direction) and stretched with linear filtering. Pass 2 composes at screen resolution: it reads that texture,
+// adds the glass slabs (which read it again, displaced), the grain and the rounded window of the home page.
+const SCENE = `
 precision highp float;
 uniform vec2 uRes;
+uniform vec2 uSmall;
 uniform float uTime;
 uniform vec2 uShift;
 uniform vec3 uC1;
 uniform vec3 uC2;
 uniform vec3 uC3;
-uniform vec4 uCard[4];
-uniform vec3 uShape[4];
-uniform float uAngle[4]; // tilt of each slab, radians, clockwise on screen // corner radius, bevel width, darkening inside (keeps labels legible)
-uniform float uRatio;
-
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
   vec2 i = floor(p);
@@ -71,6 +70,23 @@ vec3 scene(vec2 p) {
   return col;
 }
 
+void main() {
+  vec2 p = vec2(gl_FragCoord.x / uSmall.x * uRes.x, uRes.y - gl_FragCoord.y / uSmall.y * uRes.y);
+  gl_FragColor = vec4(scene(p), 1.0);
+}
+`;
+const FRAGMENT = `
+precision highp float;
+uniform vec2 uRes;
+uniform sampler2D uScene;
+uniform vec4 uCard[4];
+uniform vec3 uShape[4];
+uniform float uAngle[4];
+uniform float uRatio;
+uniform vec2 uFrame; // inset and corner radius of the home window, device px
+
+vec3 scene(vec2 p) { return texture2D(uScene, vec2(p.x / uRes.x, 1.0 - p.y / uRes.y)).rgb; }
+float grain(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float box(vec2 p, vec2 b, float r) {
   vec2 q = abs(p) - b + r;
   return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
@@ -123,8 +139,16 @@ void main() {
     float edge = smoothstep(-1.2 * uRatio, 0.0, d);
     col = mix(refracted, col, edge * 0.55);
   }
+  // Film grain, fixed on the screen: it also hides banding in the dark blends
+  col += (grain(gl_FragCoord.xy) - 0.5) * 0.035;
+  // The home window: paper outside a rounded rectangle inset from the screen edges
+  if (uFrame.x > 0.01) {
+    float w = box(gl_FragCoord.xy - uRes * 0.5, uRes * 0.5 - uFrame.x, uFrame.y);
+    col = mix(col, vec3(0.039, 0.035, 0.031), smoothstep(-1.0, 0.5, w));
+  }
   gl_FragColor = vec4(col, 1.0);
 }
+
 `;
 
 const hexToRgb = (value, fallback) => {
@@ -138,6 +162,12 @@ const hexToRgb = (value, fallback) => {
 
 let gl = null;
 let program = null;
+let sceneProgram = null;
+let sceneTexture = null;
+let sceneBuffer = null;
+const sceneUniforms = {};
+let smallW = 2;
+let smallH = 2;
 let canvas = null;
 let uniforms = {};
 let ratio = 1;
@@ -169,13 +199,20 @@ function readColours() {
 
 function resize() {
   if (!canvas) return;
-  const scale = finePointer ? 0.8 : 0.7;
+  const scale = finePointer ? 0.8 : 0.75;
   ratio = Math.min(window.devicePixelRatio || 1, 2) * scale;
   canvas.width = Math.max(2, Math.round(window.innerWidth * ratio));
   canvas.height = Math.max(2, Math.round(window.innerHeight * ratio));
   canvas.style.width = `${window.innerWidth}px`;
   canvas.style.height = `${window.innerHeight}px`;
-  gl.viewport(0, 0, canvas.width, canvas.height);
+  // The aurora texture: a third of the screen in CSS px, which is plenty for light this soft
+  smallW = Math.max(16, Math.round(window.innerWidth / 3));
+  smallH = Math.max(16, Math.round(window.innerHeight / 3));
+  gl.bindTexture(gl.TEXTURE_2D, sceneTexture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, smallW, smallH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, sceneBuffer);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sceneTexture, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 }
 
 function visible() {
@@ -219,12 +256,27 @@ export function draw() {
     shapeData[10] = Math.min(20, box.height * 0.36) * ratio;
     shapeData[11] = 0.42;
   }
-  gl.uniform1f(uniforms.uTime, gsap.ticker.time);
+  // Pass 1: the aurora into the small texture
+  gl.bindFramebuffer(gl.FRAMEBUFFER, sceneBuffer);
+  gl.viewport(0, 0, smallW, smallH);
+  gl.useProgram(sceneProgram);
+  gl.uniform2f(sceneUniforms.uRes, canvas.width, canvas.height);
+  gl.uniform2f(sceneUniforms.uSmall, smallW, smallH);
+  gl.uniform1f(sceneUniforms.uTime, gsap.ticker.time);
+  gl.uniform2f(sceneUniforms.uShift, shift.x, shift.y);
+  gl.uniform3fv(sceneUniforms.uC1, colours[0]);
+  gl.uniform3fv(sceneUniforms.uC2, colours[1]);
+  gl.uniform3fv(sceneUniforms.uC3, colours[2]);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  // Pass 2: compose on screen
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.useProgram(program);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, sceneTexture);
+  gl.uniform1i(uniforms.uScene, 0);
   gl.uniform2f(uniforms.uRes, canvas.width, canvas.height);
-  gl.uniform2f(uniforms.uShift, shift.x, shift.y);
-  gl.uniform3fv(uniforms.uC1, colours[0]);
-  gl.uniform3fv(uniforms.uC2, colours[1]);
-  gl.uniform3fv(uniforms.uC3, colours[2]);
+  gl.uniform2f(uniforms.uFrame, frameShape.inset * ratio, frameShape.radius * ratio);
   gl.uniform4fv(uniforms.uCard, cardData);
   gl.uniform3fv(uniforms.uShape, shapeData);
   gl.uniform1fv(uniforms.uAngle, angleData);
@@ -233,9 +285,6 @@ export function draw() {
 }
 
 function tick(time) {
-  // Touch screens draw at about 30 images a second: the haze is slow, and the battery matters
-  if (!finePointer && time - lastTime < 0.033) return;
-  lastTime = time;
   draw();
 }
 
@@ -246,19 +295,33 @@ function init() {
     canvas.className = 'gl';
     gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
     if (!gl) throw new Error('no webgl');
-    program = gl.createProgram();
-    gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX));
-    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAGMENT));
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
-    gl.useProgram(program);
+    const link = (fragment) => {
+      const made = gl.createProgram();
+      gl.attachShader(made, compile(gl.VERTEX_SHADER, VERTEX));
+      gl.attachShader(made, compile(gl.FRAGMENT_SHADER, fragment));
+      gl.bindAttribLocation(made, 0, 'a');
+      gl.linkProgram(made);
+      if (!gl.getProgramParameter(made, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(made));
+      return made;
+    };
+    sceneProgram = link(SCENE);
+    program = link(FRAGMENT);
+    sceneTexture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, sceneTexture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    sceneBuffer = gl.createFramebuffer();
     const buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const attribute = gl.getAttribLocation(program, 'a');
-    gl.enableVertexAttribArray(attribute);
-    gl.vertexAttribPointer(attribute, 2, gl.FLOAT, false, 0, 0);
-    ['uRes', 'uTime', 'uShift', 'uC1', 'uC2', 'uC3', 'uCard', 'uShape', 'uAngle', 'uRatio'].forEach((name) => {
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    ['uRes', 'uSmall', 'uTime', 'uShift', 'uC1', 'uC2', 'uC3'].forEach((name) => {
+      sceneUniforms[name] = gl.getUniformLocation(sceneProgram, name);
+    });
+    ['uRes', 'uScene', 'uCard', 'uShape', 'uAngle', 'uRatio', 'uFrame'].forEach((name) => {
       uniforms[name] = gl.getUniformLocation(program, name);
     });
   } catch (error) {

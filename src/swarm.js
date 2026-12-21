@@ -79,7 +79,8 @@ const DOT_RADIUS = 1; // px, half the side of a particle
 const DOT_RADIUS_FORMED = 1.4; // px, same while particles form or hold a word, for legibility
 const COLOR = '#C9A96A'; // until the page's --swarm-color is read
 const ERASE = '#000';
-const MAX_DPR = 2;
+// Touch screens draw the dust at 1.5x: the dots are soft, the saving is close to half the pixels
+const MAX_DPR = window.matchMedia('(hover: hover) and (pointer: fine)').matches ? 2 : 1.5;
 const RESIZE_DELAY = 200; // ms
 // Warp between a list and a detail page: the particles become stars streaming away from the point that was clicked
 // (forward) or toward it (back), speed peaking at WARP_PEAK of the way, then shrinking back to points.

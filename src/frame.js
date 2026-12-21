@@ -8,6 +8,7 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const INSET = 12; // px of paper around the window at the end
 const RADIUS = 30; // px
 const RANGE = 0.42; // share of the screen height scrolled to reach the end
+export const frameShape = { inset: 0, radius: 0 }; // the home window, drawn by the WebGL scene when it runs
 export const shift = { x: 0, y: 0 }; // the depth shift, read by the WebGL scene
 let value = 0;
 let running = false;
@@ -26,6 +27,10 @@ const target = () => {
 
 function paint() {
   const eased = value * value * (3 - 2 * value);
+  frameShape.inset = INSET * eased;
+  frameShape.radius = RADIUS * eased;
+  // With WebGL the window is masked in the shader: no style change, so the scroll triggers no layout or repaint here
+  if (document.documentElement.classList.contains('gl-on')) return;
   frame.style.setProperty('--fi', `${(INSET * eased).toFixed(2)}px`);
   frame.style.setProperty('--fr', `${(RADIUS * eased).toFixed(2)}px`);
   frame.style.setProperty('--fs', (1 + 0.06 * (1 - eased)).toFixed(4));
@@ -42,8 +47,8 @@ function tick(time, deltaTime) {
   shiftScroll += (scrollNow - shiftScroll) * slow;
   shift.x = shiftX;
   shift.y = shiftY + shiftScroll * 1.4;
-  frame.style.setProperty('--px', shiftX.toFixed(4));
-  frame.style.setProperty('--py', (shiftY + shiftScroll * 1.4).toFixed(4));
+  if (!document.documentElement.classList.contains('gl-on')) frame.style.setProperty('--px', shiftX.toFixed(4));
+  if (!document.documentElement.classList.contains('gl-on')) frame.style.setProperty('--py', (shiftY + shiftScroll * 1.4).toFixed(4));
   const settled = Math.abs(goal - value) < 0.0005 && Math.abs(pointerX - shiftX) < 0.0008 && Math.abs(pointerY - shiftY) < 0.0008 && Math.abs(scrollNow - shiftScroll) < 0.0008;
   if (settled) {
     value = goal;
