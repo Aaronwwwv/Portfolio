@@ -42,18 +42,25 @@ float fbm(vec2 p) {
   return v;
 }
 
-// The scene behind the glass: black, with soft masses of gold and blue that fold into each other very slowly,
-// like a thick liquid. Domain-warped noise at low frequency: no line, no edge, only blurred organic shapes.
+// The scene behind the glass: deep space with two auroral curtains, one blue, one gold. Each curtain has a crisp lower
+// hem and a long glow that rises from it, broken into faint vertical rays; the hem waves very slowly, like a thick liquid.
 vec3 scene(vec2 p) {
   vec2 q = p / uRes.y * 0.85 + uShift * vec2(-0.02, -0.028);
   float t = uTime * 0.012;
-  vec2 w = vec2(fbm(q * 1.2 + vec2(0.0, t)), fbm(q * 1.2 + vec2(5.2, 1.3) - t));
-  vec2 v = vec2(fbm(q + 1.9 * w + vec2(1.7, 9.2) + 0.6 * t), fbm(q + 1.9 * w + vec2(8.3, 2.8) - 0.5 * t));
-  float gold = smoothstep(0.38, 0.8, fbm(q * 0.9 + 2.1 * v + vec2(0.0, -1.4 * t)));
-  float blue = smoothstep(0.47, 0.86, fbm(q * 0.8 + 1.8 * v.yx + vec2(3.1, 1.3 - t)));
-  vec3 col = vec3(0.008, 0.008, 0.01);
-  col += uC2 * blue * 0.55 * (1.0 - 0.55 * gold);
-  col += uC1 * gold * 0.72;
+  vec2 w = vec2(fbm(q * 1.1 + vec2(0.0, t)), fbm(q * 1.1 + vec2(5.2, 1.3) - t));
+  vec3 col = vec3(0.004, 0.006, 0.014);
+  for (int k = 0; k < 2; k += 1) {
+    float fk = float(k);
+    vec3 tint = k == 0 ? uC2 : uC1;
+    float x = q.x + 0.35 * w.x + fk * 1.7;
+    float hem = 0.42 + 0.24 * fk + 0.34 * (fbm(vec2(x * 0.55 + t * 0.8, fk * 4.0 + t * 0.5)) - 0.5);
+    float dy = q.y - hem;
+    float band = dy < 0.0 ? exp(dy * 7.0) : exp(-dy * dy * 70.0);
+    float rays = 0.35 + 0.65 * fbm(vec2(x * 9.0, t * 1.5 + fk * 7.0));
+    rays = pow(rays, 2.2) * 2.4;
+    col += tint * band * rays * (0.36 - 0.04 * fk);
+  }
+  col += uC2 * 0.03 * fbm(q * 0.7 + t);
   return col;
 }
 
