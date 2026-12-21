@@ -33,7 +33,7 @@ const smooth = (a) => (a <= SMOOTH_LO ? 0 : a >= SMOOTH_HI ? 1 : ((a - SMOOTH_LO
 
 /* 1. Lens: the displacement map of the pill, one SVG filter */
 let lensCount = 0;
-function lens(element, cornerRadius, edgeWidth = 22) {
+function lens(element, cornerRadius, edgeWidth = 22, strength = 1, falloff = 2.2) {
   if (!chromium) return;
   // Layout size, not the bounding box: a card is rotated and the map must stay in its own frame
   const w = element.offsetWidth;
@@ -67,7 +67,7 @@ function lens(element, cornerRadius, edgeWidth = 22) {
         dx = [1, -1, 0, 0][k];
         dy = [0, 0, 1, -1][k];
       }
-      const s = Math.max(0, 1 - Math.max(0, d) / edge) ** 2.2;
+      const s = Math.max(0, 1 - Math.max(0, d) / edge) ** falloff;
       const i = (y * w + x) * 4;
       image.data[i] = 128 + dx * s * 127;
       image.data[i + 1] = 128 + dy * s * 127;
@@ -79,7 +79,7 @@ function lens(element, cornerRadius, edgeWidth = 22) {
   lensCount += 1;
   const id = `lens${lensCount}`;
   const channel = (scale, c, matrix) => `<feDisplacementMap in="SourceGraphic" in2="m" scale="${scale}" xChannelSelector="R" yChannelSelector="G" result="d${c}"/><feColorMatrix in="d${c}" result="c${c}" values="${matrix}"/>`;
-  defs.insertAdjacentHTML('beforeend', `<filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${map.toDataURL()}" x="0" y="0" width="${w}" height="${h}" result="m" preserveAspectRatio="none"/>${channel(-26, 'r', '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0')}${channel(-30, 'g', '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0')}${channel(-34, 'b', '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0')}<feComposite in="cr" in2="cg" operator="arithmetic" k2="1" k3="1" result="rg"/><feComposite in="rg" in2="cb" operator="arithmetic" k2="1" k3="1"/></filter>`);
+  defs.insertAdjacentHTML('beforeend', `<filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${map.toDataURL()}" x="0" y="0" width="${w}" height="${h}" result="m" preserveAspectRatio="none"/>${channel(-26 * strength, 'r', '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0')}${channel(-30 * strength, 'g', '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0')}${channel(-34 * strength, 'b', '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0')}<feComposite in="cr" in2="cg" operator="arithmetic" k2="1" k3="1" result="rg"/><feComposite in="rg" in2="cb" operator="arithmetic" k2="1" k3="1"/></filter>`);
   element.style.backdropFilter = `url(#${id})`;
   element.style.webkitBackdropFilter = `url(#${id})`;
 }
@@ -87,7 +87,7 @@ function buildLens() {
   defs.innerHTML = '';
   lensCount = 0;
   lens(menu);
-  document.querySelectorAll('.fan-card').forEach((card) => lens(card, 22, 38));
+  document.querySelectorAll('.fan-card').forEach((card) => lens(card, 24, 64, -1.1, 1.6));
 }
 
 /* 2. Liquid */
