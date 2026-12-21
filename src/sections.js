@@ -11,7 +11,7 @@ const FADE_IN = 0.35; // s
 // Page title the swarm spells for each page, by section id; "\n" is where it breaks on narrow screens.
 const TITLES = {
   accueil: 'PORTFOLIO',
-  parcours: 'À PROPOS\nDE MOI',
+  parcours: 'PARCOURS',
   projets: 'PROJETS',
   contact: 'CONTACT',
   'projet-rugtraak': 'RUGTRAAK',

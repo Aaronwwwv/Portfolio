@@ -459,7 +459,8 @@ html.gl-on .fan-card { background: none; box-shadow: none; -webkit-backdrop-filt
 html.gl-on .fan-card::before, html.gl-on .fan-card::after { display: none; }
 
 /* The menu is drawn as glass by the WebGL scene wherever that scene shows: no CSS tint, rim or SVG lens on top */
-html.gl-on:not([data-theme]) .gmenu, html.gl-on[data-theme="cointegration"] .gmenu { background: none; box-shadow: none; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* The WebGL scene draws the pill's rim and shadow; the SVG lens stays on, so the page itself (text, dust) bends under it */
+html.gl-on:not([data-theme]) .gmenu, html.gl-on[data-theme="cointegration"] .gmenu { background: color-mix(in srgb, var(--paper) 26%, transparent); box-shadow: none; }
 html.gl-on:not([data-theme]) .gmenu::after, html.gl-on[data-theme="cointegration"] .gmenu::after { display: none; }
 
 /* With WebGL the shader draws the window, the grain and the light: the frame is a plain full-screen layer */

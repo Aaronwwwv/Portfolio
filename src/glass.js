@@ -86,7 +86,8 @@ function lens(element, cornerRadius, edgeWidth = 22, strength = 1, falloff = 2.2
 function buildLens() {
   defs.innerHTML = '';
   lensCount = 0;
-  lens(menu);
+  // The pill bends across its whole height, like a glass rod: what passes under it is pulled toward the rims
+  lens(menu, undefined, menu.offsetHeight * 0.4, 1.35, 1.7);
   if (!document.documentElement.classList.contains('gl-on')) document.querySelectorAll('.fan-card').forEach((card) => lens(card, 26, 58, -2.4, 1.35));
 }
 

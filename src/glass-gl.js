@@ -254,7 +254,7 @@ export function draw() {
     cardData[15] = box.height * ratio;
     shapeData[9] = (box.height / 2) * ratio;
     shapeData[10] = Math.min(20, box.height * 0.36) * ratio;
-    shapeData[11] = 0.42;
+    shapeData[11] = 0.0;
   }
   // Pass 1: the aurora into the small texture
   gl.bindFramebuffer(gl.FRAMEBUFFER, sceneBuffer);
