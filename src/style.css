@@ -405,3 +405,21 @@ html.rv-on .exp-step.rv:nth-child(3), html.rv-on .small.rv:nth-child(3) { transi
 .cta:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 /* On a phone the four bubbles must all fit above the menu without scrolling */
 @media (max-width: 760px) { #bubble-stage { height: calc(100svh - var(--page-top) - var(--page-bottom) - 40px); min-height: 0; } }
+
+/* ---------- The frame: grainy blurred gradient in three colours, a window that shrinks on the home page ---------- */
+:root { --blob-1: var(--accent); --blob-2: #7A5CFF; --blob-3: #35C8C0; }
+#frame { position: fixed; inset: var(--fi, 0px); z-index: -3; overflow: hidden; border-radius: var(--fr, 0px); pointer-events: none; background: color-mix(in srgb, var(--paper) 92%, black); transition: opacity 0.6s ease; contain: paint; }
+html[data-theme]:not([data-theme="cointegration"]) #frame { opacity: 0; }
+html:not([data-theme]) .orb { display: none; }
+#frame i { position: absolute; width: 78vmax; height: 78vmax; border-radius: 50%; will-change: transform; transform: translate3d(0, 0, 0) scale(var(--fs, 1)); animation: frame-drift 46s ease-in-out infinite alternate; }
+#frame i:nth-of-type(1) { left: -22vmax; top: -26vmax; background: radial-gradient(circle, color-mix(in srgb, var(--blob-1) 52%, transparent), transparent 62%); }
+#frame i:nth-of-type(2) { right: -30vmax; top: 6vmax; background: radial-gradient(circle, color-mix(in srgb, var(--blob-2) 46%, transparent), transparent 62%); animation-duration: 58s; animation-delay: -19s; }
+#frame i:nth-of-type(3) { left: 8vmax; bottom: -44vmax; background: radial-gradient(circle, color-mix(in srgb, var(--blob-3) 34%, transparent), transparent 62%); animation-duration: 52s; animation-delay: -33s; }
+@keyframes frame-drift { from { transform: translate3d(-4vmax, -2vmax, 0) scale(var(--fs, 1)); } to { transform: translate3d(6vmax, 5vmax, 0) scale(calc(var(--fs, 1) * 1.08)); } }
+/* Film grain: one noise tile, static, over the gradient; it also hides banding in the dark blends */
+#frame b { position: absolute; inset: -50%; opacity: 0.16; mix-blend-mode: overlay; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>"); }
+@media (prefers-reduced-motion: reduce) { #frame i { animation: none; } }
+/* Iridescent edge on the glass cards: a thin ring whose colours turn with the pointer */
+.fan-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; background: conic-gradient(from var(--hue, 40deg), var(--blob-1), var(--blob-2), var(--blob-3), var(--blob-1)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0.75; }
+/* The home page keeps a little more length so the window has room to shrink */
+html[data-page="accueil"] .wrap { padding-bottom: calc(var(--page-bottom) + 30svh); }
