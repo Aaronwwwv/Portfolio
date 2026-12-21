@@ -20,9 +20,8 @@ uniform vec2 uShift;
 uniform vec3 uC1;
 uniform vec3 uC2;
 uniform vec3 uC3;
-uniform vec4 uCard[3];
-uniform float uBevel;
-uniform float uRadius;
+uniform vec4 uCard[4];
+uniform vec3 uShape[4]; // corner radius, bevel width, darkening inside (keeps labels legible)
 uniform float uRatio;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -35,7 +34,7 @@ float noise(vec2 p) {
 float fbm(vec2 p) {
   float v = 0.0;
   float a = 0.5;
-  for (int i = 0; i < 4; i += 1) {
+  for (int i = 0; i < 3; i += 1) {
     v += a * noise(p);
     p = p * 2.03 + 11.7;
     a *= 0.5;
@@ -43,31 +42,18 @@ float fbm(vec2 p) {
   return v;
 }
 
-// The scene behind the glass: lava haze (six masses at different depths) and faint contour lines
+// The scene behind the glass: black, with soft masses of gold and blue that fold into each other very slowly,
+// like a thick liquid. Domain-warped noise at low frequency: no line, no edge, only blurred organic shapes.
 vec3 scene(vec2 p) {
-  float aspect = uRes.x / uRes.y;
-  vec2 q = vec2(p.x / uRes.y, p.y / uRes.y);
-  vec3 col = vec3(0.032, 0.029, 0.027);
-  float glow = 0.0;
-  for (int i = 0; i < 6; i += 1) {
-    float k = float(i);
-    float depth = 1.0 + k * 0.9;
-    float w = 0.034 + 0.009 * k;
-    vec2 c = vec2(
-      (0.14 + 0.69 * fract(k * 0.618 + 0.11)) * aspect + 0.07 * sin(uTime * w * 1.7 + k * 2.1),
-      0.5 + 0.62 * sin(uTime * w + k * 1.9));
-    c += uShift * depth * vec2(-0.018, -0.024);
-    float r = 0.36 - 0.035 * k + 0.0;
-    vec2 d = (q - c) / vec2(r, r * (1.0 + 0.07 * k));
-    float g = exp(-dot(d, d) * 1.7);
-    vec3 tint = (i == 0 || i == 4) ? uC1 : ((i == 1 || i == 3) ? uC2 : uC3);
-    col += tint * g * (0.5 - 0.04 * k);
-    glow += g;
-  }
-  float n = fbm(q * 2.4 + vec2(0.0, uTime * 0.006) + uShift * 0.03);
-  float line = 1.0 - smoothstep(0.0, 0.05, abs(fract(n * 9.0) - 0.5) * 2.0 - 0.9 + 0.0);
-  line = smoothstep(0.93, 1.0, 1.0 - abs(fract(n * 9.0) - 0.5) * 2.0);
-  col += vec3(0.9, 0.95, 1.0) * line * 0.045 * (0.3 + min(glow, 1.2));
+  vec2 q = p / uRes.y * 0.85 + uShift * vec2(-0.02, -0.028);
+  float t = uTime * 0.012;
+  vec2 w = vec2(fbm(q * 1.2 + vec2(0.0, t)), fbm(q * 1.2 + vec2(5.2, 1.3) - t));
+  vec2 v = vec2(fbm(q + 1.9 * w + vec2(1.7, 9.2) + 0.6 * t), fbm(q + 1.9 * w + vec2(8.3, 2.8) - 0.5 * t));
+  float gold = smoothstep(0.38, 0.8, fbm(q * 0.9 + 2.1 * v + vec2(0.0, -1.4 * t)));
+  float blue = smoothstep(0.47, 0.86, fbm(q * 0.8 + 1.8 * v.yx + vec2(3.1, 1.3 - t)));
+  vec3 col = vec3(0.008, 0.008, 0.01);
+  col += uC2 * blue * 0.55 * (1.0 - 0.55 * gold);
+  col += uC1 * gold * 0.72;
   return col;
 }
 
@@ -80,8 +66,10 @@ void main() {
   vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
   vec3 base = scene(p);
   vec3 col = base;
-  for (int i = 0; i < 3; i += 1) {
+  for (int i = 0; i < 4; i += 1) {
     vec4 card = uCard[i];
+    float uRadius = uShape[i].x;
+    float uBevel = uShape[i].y;
     if (card.z < 2.0) continue;
     vec2 halfSize = card.zw * 0.5;
     vec2 c = card.xy + halfSize;
@@ -110,7 +98,7 @@ void main() {
     float rim = x * x * x;
     float lit = pow(max(dot(n, light), 0.0), 1.6) * rim;
     float away = pow(max(dot(n, -light), 0.0), 1.6) * rim;
-    refracted *= 1.0 - 0.22 * x * x;
+    refracted *= (1.0 - 0.22 * x * x) * (1.0 - uShape[i].z);
     refracted += vec3(1.0, 0.98, 0.94) * lit * 0.5;
     refracted -= vec3(0.025) * away;
     
@@ -138,7 +126,9 @@ let ratio = 1;
 let lastFrame = -1;
 let lastTime = 0;
 let colours = [[0.79, 0.66, 0.42], [0.48, 0.36, 1], [0.21, 0.78, 0.75]];
-const cardData = new Float32Array(12);
+const cardData = new Float32Array(16);
+const shapeData = new Float32Array(12);
+let menu = null;
 let cards = [];
 
 function compile(type, source) {
@@ -187,7 +177,21 @@ export function draw() {
       cardData[i * 4 + 1] = box.top * ratio;
       cardData[i * 4 + 2] = box.width * ratio;
       cardData[i * 4 + 3] = box.height * ratio;
+      shapeData[i * 3] = 26 * ratio;
+      shapeData[i * 3 + 1] = 46 * ratio;
+      shapeData[i * 3 + 2] = 0;
     }
+  }
+  if (menu) {
+    // The menu pill: same glass, a thinner bevel, a little darker inside so its labels stay readable
+    const box = menu.getBoundingClientRect();
+    cardData[12] = box.left * ratio;
+    cardData[13] = box.top * ratio;
+    cardData[14] = box.width * ratio;
+    cardData[15] = box.height * ratio;
+    shapeData[9] = (box.height / 2) * ratio;
+    shapeData[10] = Math.min(20, box.height * 0.36) * ratio;
+    shapeData[11] = 0.42;
   }
   gl.uniform1f(uniforms.uTime, gsap.ticker.time);
   gl.uniform2f(uniforms.uRes, canvas.width, canvas.height);
@@ -196,8 +200,7 @@ export function draw() {
   gl.uniform3fv(uniforms.uC2, colours[1]);
   gl.uniform3fv(uniforms.uC3, colours[2]);
   gl.uniform4fv(uniforms.uCard, cardData);
-  gl.uniform1f(uniforms.uBevel, 46 * ratio);
-  gl.uniform1f(uniforms.uRadius, 26 * ratio);
+  gl.uniform3fv(uniforms.uShape, shapeData);
   gl.uniform1f(uniforms.uRatio, ratio);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
@@ -228,7 +231,7 @@ function init() {
     const attribute = gl.getAttribLocation(program, 'a');
     gl.enableVertexAttribArray(attribute);
     gl.vertexAttribPointer(attribute, 2, gl.FLOAT, false, 0, 0);
-    ['uRes', 'uTime', 'uShift', 'uC1', 'uC2', 'uC3', 'uCard', 'uBevel', 'uRadius', 'uRatio'].forEach((name) => {
+    ['uRes', 'uTime', 'uShift', 'uC1', 'uC2', 'uC3', 'uCard', 'uShape', 'uRatio'].forEach((name) => {
       uniforms[name] = gl.getUniformLocation(program, name);
     });
   } catch (error) {
@@ -238,6 +241,7 @@ function init() {
   }
   frame.insertBefore(canvas, frame.firstChild);
   cards = [...document.querySelectorAll('.fan-card')];
+  menu = document.getElementById('gmenu');
   cards.forEach((card) => { card.style.backdropFilter = ''; card.style.webkitBackdropFilter = ''; });
   root.classList.add('gl-on');
   readColours();
