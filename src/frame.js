@@ -10,6 +10,13 @@ const RADIUS = 30; // px
 const RANGE = 0.42; // share of the screen height scrolled to reach the end
 let value = 0;
 let running = false;
+// Depth: the three light layers sit at different distances. The pointer and the scroll shift them by different amounts,
+// the nearest the most, so the room seems to have a front and a back.
+let pointerX = 0;
+let pointerY = 0;
+let shiftX = 0;
+let shiftY = 0;
+let shiftScroll = 0;
 
 const target = () => {
   if (document.documentElement.dataset.page !== 'accueil') return 1;
@@ -26,8 +33,16 @@ function paint() {
 function tick(time, deltaTime) {
   const goal = target();
   const follow = reducedMotion ? 1 : 1 - 0.86 ** (Math.min(deltaTime, 100) / (1000 / 60));
+  const slow = reducedMotion ? 1 : 1 - 0.94 ** (Math.min(deltaTime, 100) / (1000 / 60));
   value += (goal - value) * follow;
-  if (Math.abs(goal - value) < 0.0005) {
+  shiftX += (pointerX - shiftX) * slow;
+  shiftY += (pointerY - shiftY) * slow;
+  const scrollNow = window.scrollY / Math.max(1, window.innerHeight);
+  shiftScroll += (scrollNow - shiftScroll) * slow;
+  frame.style.setProperty('--px', shiftX.toFixed(4));
+  frame.style.setProperty('--py', (shiftY + shiftScroll * 1.4).toFixed(4));
+  const settled = Math.abs(goal - value) < 0.0005 && Math.abs(pointerX - shiftX) < 0.0008 && Math.abs(pointerY - shiftY) < 0.0008 && Math.abs(scrollNow - shiftScroll) < 0.0008;
+  if (settled) {
     value = goal;
     paint();
     running = false;
@@ -49,4 +64,11 @@ if (frame) {
   window.addEventListener('scroll', wake, { passive: true });
   window.addEventListener('section:change', wake);
   window.addEventListener('resize', wake);
+  if (!reducedMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    window.addEventListener('pointermove', (event) => {
+      pointerX = (event.clientX / window.innerWidth) * 2 - 1;
+      pointerY = (event.clientY / window.innerHeight) * 2 - 1;
+      wake();
+    }, { passive: true });
+  }
 }
