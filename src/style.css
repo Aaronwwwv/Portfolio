@@ -246,7 +246,11 @@ html.swarm-on .swarm-title-text { position: absolute; width: 1px; height: 1px; o
 .detail-page { display: grid; gap: 28px; min-height: var(--page-min); grid-template-rows: auto 1fr; }
 .detail-page > * { min-width: 0; }
 /* On the paper, so the background effects of the themed pages never run under its label */
-button.back { justify-self: start; font: 500 14px/1.4 var(--body); color: var(--accent-text); background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+button.back { justify-self: start; position: relative; isolation: isolate; overflow: hidden; display: inline-grid; place-items: center; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; font: 500 15px/1 var(--body); color: var(--ink); text-shadow: 0 1px 10px color-mix(in srgb, var(--paper) 80%, transparent); cursor: pointer; background: linear-gradient(color-mix(in srgb, var(--paper) 50%, transparent), color-mix(in srgb, var(--paper) 50%, transparent)), linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.015) 45%, rgba(255, 255, 255, 0.05)); }
+button.back > span { position: relative; z-index: 3; transition: color 0.25s ease; }
+button.back canvas.liquid { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; border-radius: inherit; }
+button.back.filled > span { color: var(--glass-on); text-shadow: none; }
+button.back:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
 /* Press feedback, on every input: the tap highlight is off, so these are what a finger sees */
 .exp-link:active, button.back:active, .bubble:active { scale: 0.97; transition: scale 0.1s ease-out; }
 /* Hover only where there is a real hover: on touch screens a tapped element would keep it */
@@ -254,7 +258,7 @@ button.back { justify-self: start; font: 500 14px/1.4 var(--body); color: var(--
   #back-home:hover { color: var(--accent); }
   .skip-intro:hover { color: var(--accent); }
   .exp-link:hover { border-color: rgba(201, 169, 106, 0.6); }
-  button.back:hover { border-color: var(--accent); }
+  button.back:hover { filter: brightness(1.15); }
 }
 /* Detail pages: the content in 3 to 5 cards, one under the other, each indented a little more or less than the one
    above. From 1024px they form a staircase: 58 % wide, alternately 6 % and 36 % from the left (an offset of 30 %),
@@ -389,15 +393,15 @@ html.rv-on .exp-step.rv:nth-child(3), html.rv-on .small.rv:nth-child(3) { transi
 /* ---------- Home: a short statement and a fan of three cards, one for each page ---------- */
 .sub { margin: 0; max-width: 44ch; color: var(--muted); }
 .contact { gap: 6px 22px; }
-.fan { position: relative; margin: auto 0 84px; height: clamp(230px, 38svh, 360px); --spread: 0deg; --gap: calc(clamp(156px, 19vw, 268px) + 22px); }
-.fan-card { position: absolute; left: 50%; bottom: 0; width: clamp(156px, 19vw, 268px); aspect-ratio: 4 / 5; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: clamp(14px, 1.4vw, 22px); border-radius: 24px; color: var(--ink); text-decoration: none; isolation: isolate; /* Clear glass: no blur, no outline. The curve comes from the lens bending what is behind the edges; the rest is a faint inner light */ background: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 0 26px rgba(255, 255, 255, 0.035), inset 0 -18px 30px -24px rgba(0, 0, 0, 0.35), 0 34px 60px -34px color-mix(in srgb, var(--accent) 26%, black); --rot: calc((var(--i) - 1) * var(--spread)); --lift: 0px; transform: translateX(calc(-50% + (var(--i) - 1) * (var(--gap) + var(--open, 0px)))) translateY(calc(var(--lift) + (var(--i) - 1) * (var(--i) - 1) * var(--drop, 30px))); will-change: transform; }
+.fan { position: relative; margin: auto 0 84px; height: clamp(230px, 38svh, 360px); --spread: 9deg; --gap: calc(clamp(156px, 19vw, 268px) * 0.86); }
+.fan-card { position: absolute; left: 50%; bottom: 0; width: clamp(156px, 19vw, 268px); aspect-ratio: 4 / 5; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: clamp(14px, 1.4vw, 22px); border-radius: 24px; color: var(--ink); text-decoration: none; isolation: isolate; /* Clear glass: no blur, no outline. The curve comes from the lens bending what is behind the edges; the rest is a faint inner light */ background: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 0 26px rgba(255, 255, 255, 0.035), inset 0 -18px 30px -24px rgba(0, 0, 0, 0.35), 0 34px 60px -34px color-mix(in srgb, var(--accent) 26%, black); --rot: calc((var(--i) - 1) * var(--spread)); --lift: 0px; transform-origin: 50% 170%; transform: translateX(calc(-50% + (var(--i) - 1) * var(--gap))) rotate(var(--rot)) translateY(var(--lift)); z-index: var(--z, 1); transition: z-index 0s; will-change: transform; }
 .fan-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.035) 48%, transparent 58%); mix-blend-mode: screen; }
 .fan-title { font: 700 clamp(22px, 1.1rem + 0.9vw, 34px)/1.1 var(--display); letter-spacing: -0.022em; }
 .fan-fact { font-size: clamp(13px, 0.7rem + 0.2vw, 16px); line-height: 1.35; color: var(--ink); opacity: 0.82; }
 .fan-title, .fan-fact { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55); }
 .fan-card:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; }
 .fan-card:active { filter: brightness(1.15); }
-@media (max-width: 520px) { .fan { --spread: 0deg; --gap: 124px; height: clamp(220px, 32svh, 280px); } .fan-card { width: 112px; padding: 11px; } .fan-title { font-size: 18px; } .fan-fact { font-size: 12px; } }
+@media (max-width: 520px) { .fan { --spread: 7deg; --gap: 98px; height: clamp(220px, 32svh, 280px); } .fan-card { width: 106px; padding: 10px; } .fan-title { font-size: 18px; } .fan-fact { font-size: 12px; } }
 
 .cta { display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; margin: 6px 0 4px; border-radius: 999px; background: var(--accent-text); color: var(--paper); font-weight: 600; text-decoration: none; transition: filter 0.2s, scale 0.12s; }
 .cta:hover { filter: brightness(1.1); }

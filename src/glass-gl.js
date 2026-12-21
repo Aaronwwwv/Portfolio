@@ -21,7 +21,8 @@ uniform vec3 uC1;
 uniform vec3 uC2;
 uniform vec3 uC3;
 uniform vec4 uCard[4];
-uniform vec3 uShape[4]; // corner radius, bevel width, darkening inside (keeps labels legible)
+uniform vec3 uShape[4];
+uniform float uAngle[4]; // tilt of each slab, radians, clockwise on screen // corner radius, bevel width, darkening inside (keeps labels legible)
 uniform float uRatio;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -42,23 +43,29 @@ float fbm(vec2 p) {
   return v;
 }
 
-// The scene behind the glass: deep space with two auroral curtains, one blue, one gold. Each curtain has a crisp lower
-// hem and a long glow that rises from it, broken into faint vertical rays; the hem waves very slowly, like a thick liquid.
+// The scene behind the glass: deep space with four auroral veils, blue and gold. Each veil runs mostly upright, its
+// line bending slowly from top to bottom like a ribbon in thick liquid; inside it, faint vertical rays; it thins and
+// fades toward the top and the bottom so no veil has a hard end.
 vec3 scene(vec2 p) {
   vec2 q = p / uRes.y * 0.85 + uShift * vec2(-0.02, -0.028);
   float t = uTime * 0.012;
-  vec2 w = vec2(fbm(q * 1.1 + vec2(0.0, t)), fbm(q * 1.1 + vec2(5.2, 1.3) - t));
+  float span = uRes.x / uRes.y * 0.85;
+  float wx = fbm(q * 1.1 + vec2(0.0, t));
   vec3 col = vec3(0.004, 0.006, 0.014);
-  for (int k = 0; k < 2; k += 1) {
+  for (int k = 0; k < 4; k += 1) {
     float fk = float(k);
-    vec3 tint = k == 0 ? uC2 : uC1;
-    float x = q.x + 0.35 * w.x + fk * 1.7;
-    float hem = 0.42 + 0.24 * fk + 0.34 * (fbm(vec2(x * 0.55 + t * 0.8, fk * 4.0 + t * 0.5)) - 0.5);
-    float dy = q.y - hem;
-    float band = dy < 0.0 ? exp(dy * 7.0) : exp(-dy * dy * 70.0);
-    float rays = 0.35 + 0.65 * fbm(vec2(x * 9.0, t * 1.5 + fk * 7.0));
-    rays = pow(rays, 2.2) * 2.4;
-    col += tint * band * rays * (0.36 - 0.04 * fk);
+    vec3 tint = (k == 0 || k == 2) ? uC2 : uC1;
+    float y = q.y;
+    float base = (0.12 + 0.25 * fk) * span + 0.05 * sin(t * 3.0 + fk * 2.0);
+    float cx = base + 0.34 * (fbm(vec2(y * 0.9 + t * 1.2 + fk * 5.0, fk * 2.3 + t * 0.4)) - 0.5) + 0.1 * (wx - 0.5);
+    float dx = q.x - cx;
+    float width = 0.05 + 0.07 * fbm(vec2(y * 1.3 - t, fk * 7.0));
+    float ribbon = exp(-dx * dx / (width * width));
+    float rays = 0.4 + 0.6 * fbm(vec2(dx * 16.0 + fk * 3.0, y * 0.6 - t * 2.0));
+    rays = pow(rays, 1.8) * 2.0;
+    float env = smoothstep(-0.05, 0.3, y) * (1.0 - smoothstep(0.55, 0.95, y));
+    env *= 0.45 + 0.55 * fbm(vec2(fk * 4.0, y * 1.6 + t));
+    col += tint * ribbon * rays * env * 0.36;
   }
   col += uC2 * 0.03 * fbm(q * 0.7 + t);
   return col;
@@ -80,11 +87,15 @@ void main() {
     if (card.z < 2.0) continue;
     vec2 halfSize = card.zw * 0.5;
     vec2 c = card.xy + halfSize;
-    vec2 local = p - c;
+    float ca = cos(uAngle[i]);
+    float sa = sin(uAngle[i]);
+    vec2 offset = p - c;
+    vec2 local = vec2(ca * offset.x + sa * offset.y, -sa * offset.x + ca * offset.y);
     float d = box(local, halfSize, uRadius);
     if (d > 60.0 * uRatio) continue;
     vec2 e = vec2(1.0, 0.0);
     vec2 n = normalize(vec2(box(local + e.xy, halfSize, uRadius) - box(local - e.xy, halfSize, uRadius), box(local + e.yx, halfSize, uRadius) - box(local - e.yx, halfSize, uRadius)) + 1e-5);
+    n = vec2(ca * n.x - sa * n.y, sa * n.x + ca * n.y);
     if (d > 0.0) {
       // Soft shadow on the page under the slab
       float s = 1.0 - clamp(d / (60.0 * uRatio), 0.0, 1.0);
@@ -135,6 +146,7 @@ let lastTime = 0;
 let colours = [[0.79, 0.66, 0.42], [0.48, 0.36, 1], [0.21, 0.78, 0.75]];
 const cardData = new Float32Array(16);
 const shapeData = new Float32Array(12);
+const angleData = new Float32Array(4);
 let menu = null;
 let cards = [];
 
@@ -177,13 +189,20 @@ export function draw() {
   if (frameId === lastFrame) return;
   lastFrame = frameId;
   cardData.fill(0);
+  angleData.fill(0);
   if (root.dataset.page === 'accueil') {
     for (let i = 0; i < cards.length && i < 3; i += 1) {
-      const box = cards[i].getBoundingClientRect();
-      cardData[i * 4] = box.left * ratio;
-      cardData[i * 4 + 1] = box.top * ratio;
-      cardData[i * 4 + 2] = box.width * ratio;
-      cardData[i * 4 + 3] = box.height * ratio;
+      // A tilted card: its bounding box gives the centre, its layout size the slab, its matrix the angle
+      const card = cards[i];
+      const box = card.getBoundingClientRect();
+      const w = card.offsetWidth;
+      const h = card.offsetHeight;
+      const matrix = /matrix\(([^,]+),\s*([^,]+)/.exec(getComputedStyle(card).transform);
+      angleData[i] = matrix ? Math.atan2(parseFloat(matrix[2]), parseFloat(matrix[1])) : 0;
+      cardData[i * 4] = (box.left + box.width / 2 - w / 2) * ratio;
+      cardData[i * 4 + 1] = (box.top + box.height / 2 - h / 2) * ratio;
+      cardData[i * 4 + 2] = w * ratio;
+      cardData[i * 4 + 3] = h * ratio;
       shapeData[i * 3] = 26 * ratio;
       shapeData[i * 3 + 1] = 46 * ratio;
       shapeData[i * 3 + 2] = 0;
@@ -208,6 +227,7 @@ export function draw() {
   gl.uniform3fv(uniforms.uC3, colours[2]);
   gl.uniform4fv(uniforms.uCard, cardData);
   gl.uniform3fv(uniforms.uShape, shapeData);
+  gl.uniform1fv(uniforms.uAngle, angleData);
   gl.uniform1f(uniforms.uRatio, ratio);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
@@ -238,7 +258,7 @@ function init() {
     const attribute = gl.getAttribLocation(program, 'a');
     gl.enableVertexAttribArray(attribute);
     gl.vertexAttribPointer(attribute, 2, gl.FLOAT, false, 0, 0);
-    ['uRes', 'uTime', 'uShift', 'uC1', 'uC2', 'uC3', 'uCard', 'uShape', 'uRatio'].forEach((name) => {
+    ['uRes', 'uTime', 'uShift', 'uC1', 'uC2', 'uC3', 'uCard', 'uShape', 'uAngle', 'uRatio'].forEach((name) => {
       uniforms[name] = gl.getUniformLocation(program, name);
     });
   } catch (error) {

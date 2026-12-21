@@ -17,5 +17,6 @@ import './ambience.js';
 import './chart.js';
 import './fan.js';
 import './frame.js';
+import './back.js';
 
 initSwarm();
