@@ -460,10 +460,20 @@ html.gl-on .fan-card::before, html.gl-on .fan-card::after { display: none; }
 
 /* The menu is drawn as glass by the WebGL scene wherever that scene shows: no CSS tint, rim or SVG lens on top */
 /* The WebGL scene draws the pill's rim and shadow; the SVG lens stays on, so the page itself (text, dust) bends under it */
-html.gl-on:not([data-theme]) .gmenu, html.gl-on[data-theme="cointegration"] .gmenu { background: color-mix(in srgb, var(--paper) 26%, transparent); box-shadow: none; }
-html.gl-on:not([data-theme]) .gmenu::after, html.gl-on[data-theme="cointegration"] .gmenu::after { display: none; }
+
 
 /* With WebGL the shader draws the window, the grain and the light: the frame is a plain full-screen layer */
 html.gl-on #frame { inset: 0; border-radius: 0; contain: strict; }
 html.gl-on #frame canvas.gl { left: 0; top: 0; }
 html.gl-on #frame b { display: none; }
+
+/* ---------- One glass for every pill (menu, back buttons), on every page and theme ----------
+   Clear: only a light tint for the labels. The lens (glass.js) bends what passes under the rims; the rim catches light
+   from the top left, the opposite rim is faintly lit, and a soft shadow lifts the pill off the page. */
+html .gmenu, html button.back {
+  background: color-mix(in srgb, var(--paper) 26%, transparent);
+  box-shadow: inset 1.5px 1.5px 1px -0.5px rgba(255, 255, 255, 0.42), inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.13), inset 0 0 16px rgba(255, 255, 255, 0.045), 0 16px 34px -14px rgba(0, 0, 0, 0.65);
+  border: 0;
+}
+html .gmenu::after, html button.back::after { display: none; }
+html button.back { font: 500 15px/1 var(--body); padding: 0 18px; text-shadow: 0 0 8px var(--paper), 0 0 3px var(--paper); }

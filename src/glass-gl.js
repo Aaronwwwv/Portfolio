@@ -331,7 +331,7 @@ function init() {
   }
   frame.insertBefore(canvas, frame.firstChild);
   cards = [...document.querySelectorAll('.fan-card')];
-  menu = document.getElementById('gmenu');
+  menu = null; // the menu is CSS glass with the SVG lens, the same on every page
   cards.forEach((card) => { card.style.backdropFilter = ''; card.style.webkitBackdropFilter = ''; });
   root.classList.add('gl-on');
   readColours();
