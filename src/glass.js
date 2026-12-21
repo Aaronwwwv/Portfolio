@@ -256,7 +256,11 @@ function snap() {
 }
 
 window.addEventListener('section:change', () => {
-  if (chromium && document.documentElement.dataset.page === 'accueil') requestAnimationFrame(() => { buildLens(); });
+  // Rebuild the lenses for what this page shows: the menu, the home cards, and the back button of a detail page
+  if (chromium) requestAnimationFrame(() => {
+    buildLens();
+    document.querySelectorAll('.detail-page .back').forEach((button) => { if (button.offsetWidth) lens(button); });
+  });
   readFill();
   setActive(currentIndex());
   if (!moving) draw(); // a theme change recolours a liquid at rest

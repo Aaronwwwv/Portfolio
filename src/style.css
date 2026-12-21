@@ -246,7 +246,11 @@ html.swarm-on .swarm-title-text { position: absolute; width: 1px; height: 1px; o
 .detail-page { display: grid; gap: 28px; min-height: var(--page-min); grid-template-rows: auto 1fr; }
 .detail-page > * { min-width: 0; }
 /* On the paper, so the background effects of the themed pages never run under its label */
-button.back { justify-self: start; font: 500 14px/1.4 var(--body); color: var(--accent-text); background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+button.back { justify-self: start; position: relative; isolation: isolate; overflow: hidden; display: inline-grid; place-items: center; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; font: 500 15px/1 var(--body); color: var(--ink); text-shadow: 0 1px 10px color-mix(in srgb, var(--paper) 80%, transparent); cursor: pointer; background: linear-gradient(color-mix(in srgb, var(--paper) 50%, transparent), color-mix(in srgb, var(--paper) 50%, transparent)), linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.015) 45%, rgba(255, 255, 255, 0.05)); }
+button.back > span { position: relative; z-index: 3; transition: color 0.25s ease; }
+button.back canvas.liquid { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; border-radius: inherit; }
+button.back.filled > span { color: var(--glass-on); text-shadow: none; }
+button.back:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
 /* Press feedback, on every input: the tap highlight is off, so these are what a finger sees */
 .exp-link:active, button.back:active, .bubble:active { scale: 0.97; transition: scale 0.1s ease-out; }
 /* Hover only where there is a real hover: on touch screens a tapped element would keep it */
@@ -254,7 +258,7 @@ button.back { justify-self: start; font: 500 14px/1.4 var(--body); color: var(--
   #back-home:hover { color: var(--accent); }
   .skip-intro:hover { color: var(--accent); }
   .exp-link:hover { border-color: rgba(201, 169, 106, 0.6); }
-  button.back:hover { border-color: var(--accent); }
+  button.back:hover { filter: brightness(1.15); }
 }
 /* Detail pages: the content in 3 to 5 cards, one under the other, each indented a little more or less than the one
    above. From 1024px they form a staircase: 58 % wide, alternately 6 % and 36 % from the left (an offset of 30 %),

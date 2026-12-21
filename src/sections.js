@@ -162,9 +162,8 @@ document.querySelectorAll('a.exp-link, a.small-link').forEach((link) => {
 // Project bubbles send the point they were clicked at, just before they change the hash.
 window.addEventListener('tunnel:origin', ({ detail }) => { pendingOrigin = { x: detail.x, y: detail.y }; });
 
-document.querySelectorAll('.detail-page .back').forEach((button) => {
-  button.addEventListener('click', () => { window.location.hash = button.closest('main > section').id; });
-});
+// The back buttons fill with liquid first (back.js) and then ask for the page they lead to
+window.addEventListener('back:go', ({ detail }) => { window.location.hash = detail; });
 
 window.addEventListener('hashchange', () => navigate(readRoute()));
 window.addEventListener('keydown', onKeyDown);
