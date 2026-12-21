@@ -33,18 +33,19 @@ const smooth = (a) => (a <= SMOOTH_LO ? 0 : a >= SMOOTH_HI ? 1 : ((a - SMOOTH_LO
 
 /* 1. Lens: the displacement map of the pill, one SVG filter */
 let lensCount = 0;
-function lens(element) {
+function lens(element, cornerRadius, edgeWidth = 22) {
   if (!chromium) return;
-  const box = element.getBoundingClientRect();
-  const w = Math.max(2, Math.round(box.width));
-  const h = Math.max(2, Math.round(box.height));
+  // Layout size, not the bounding box: a card is rotated and the map must stay in its own frame
+  const w = element.offsetWidth;
+  const h = element.offsetHeight;
+  if (w < 8 || h < 8) return;
   const map = document.createElement('canvas');
   map.width = w;
   map.height = h;
   const g = map.getContext('2d');
   const image = g.createImageData(w, h);
-  const radius = h / 2;
-  const edge = Math.min(22, h * 0.42);
+  const radius = cornerRadius ?? h / 2;
+  const edge = Math.min(edgeWidth, h * 0.42);
   for (let y = 0; y < h; y += 1) {
     for (let x = 0; x < w; x += 1) {
       const cx = Math.min(Math.max(x, radius), w - radius);
@@ -52,7 +53,7 @@ function lens(element) {
       let dx;
       let dy;
       let d;
-      if ((cx !== x || cy !== y) && (x < radius || x > w - radius)) {
+      if (cx !== x && cy !== y) {
         const vx = x - cx;
         const vy = y - cy;
         const l = Math.hypot(vx, vy) || 1;
@@ -86,6 +87,7 @@ function buildLens() {
   defs.innerHTML = '';
   lensCount = 0;
   lens(menu);
+  document.querySelectorAll('.fan-card').forEach((card) => lens(card, 22, 38));
 }
 
 /* 2. Liquid */
@@ -254,6 +256,7 @@ function snap() {
 }
 
 window.addEventListener('section:change', () => {
+  if (chromium && document.documentElement.dataset.page === 'accueil') requestAnimationFrame(() => { buildLens(); });
   readFill();
   setActive(currentIndex());
   if (!moving) draw(); // a theme change recolours a liquid at rest
