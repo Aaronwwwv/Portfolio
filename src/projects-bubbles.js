@@ -46,6 +46,9 @@ const TORQUE_JITTER = 0.006; // rad per step, largest spin change given by one r
 const TORQUE_MIN_MS = 2000; // a new push every 2 to 4 seconds
 const TORQUE_MAX_MS = 4000;
 const ANGULAR_DAMPING = 0.995; // spin kept per step; it replaces Matter's air friction on the spin
+// Where each bubble is on screen (x, y, radius in CSS px, viewport coordinates), read by the WebGL scene, which draws
+// the bubbles as glass spheres bending the light behind them. This file draws only the logos inside.
+export const bubbleDiscs = { count: 0, data: new Float32Array(16) };
 const LOGO_SHARE = 0.46; // logo diameter, as a share of the bubble diameter
 const LOGO_FEATHER = 0.82; // share of the logo radius kept opaque on a feathered logo; beyond it the edge fades out
 const BODY_INNER = '#141217';
@@ -818,7 +821,12 @@ function startPhysics() {
       context.translate(x, y);
       deform(context, squashAxis[slot], squash[slot]);
       deform(context, stretchAxis[slot], stretch[slot]);
-      context.drawImage(set.body, -outer, -outer, 2 * outer, 2 * outer);
+      if (n < 4) {
+        bubbleDiscs.data[n * 4] = stageLeft + x;
+        bubbleDiscs.data[n * 4 + 1] = stageTop + y;
+        bubbleDiscs.data[n * 4 + 2] = radius * (1 + 0.5 * (squash[slot] + stretch[slot]) * 0);
+        bubbleDiscs.data[n * 4 + 3] = 0;
+      }
       if (set.logo) {
         const half = radius * LOGO_SHARE;
         context.rotate(body.angle);
@@ -826,15 +834,8 @@ function startPhysics() {
         context.drawImage(set.logo, -half, -half, 2 * half, 2 * half);
       }
       context.restore();
-      const { highlight } = set;
-      context.save();
-      context.translate(x, y);
-      context.rotate(glintAngle(body));
-      context.drawImage(highlight.canvas, radius * HIGHLIGHT_DISTANCE - highlight.width / 2, -highlight.height / 2, highlight.width, highlight.height);
-      context.restore();
-      const { label } = set;
-      context.drawImage(label.canvas, body.position.x - label.width / 2, body.position.y + radius + LABEL_GAP - label.height / 2, label.width, label.height);
     }
+    bubbleDiscs.count = Math.min(4, bubbles.length);
     drawImpacts(context, now);
     drawSparks(context, now, dt);
     context.restore();
@@ -953,9 +954,8 @@ function startStatic() {
     const image = document.createElement('img');
     image.alt = '';
     image.style.mixBlendMode = logo.blend === 'source-over' ? 'normal' : logo.blend;
-    const label = document.createElement('span');
-    label.textContent = name;
-    button.append(image, label);
+    button.setAttribute('aria-label', name);
+    button.append(image);
     logoImages[index].then((source) => {
       if (source) image.src = logoSprite(logo, source, 2 * radius * LOGO_SHARE, window.devicePixelRatio || 1).toDataURL();
       else image.remove();

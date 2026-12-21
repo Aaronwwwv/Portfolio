@@ -477,3 +477,9 @@ html .gmenu, html button.back {
 }
 html .gmenu::after, html button.back::after { display: none; }
 html button.back { font: 500 15px/1 var(--body); padding: 0 18px; text-shadow: 0 0 8px var(--paper), 0 0 3px var(--paper); }
+
+/* ---------- Projects: the bubbles stay pinned while a frosted band slides up over them ----------
+   The band blurs whatever is under it (the bubbles, the light), so the page reads as a sheet laid on the scene. */
+#projets-liste .pinned { position: sticky; top: 0; z-index: 0; }
+#projets-liste .veil { position: relative; z-index: 2; margin-inline: calc(var(--gutter, 20px) * -1); padding: 40px var(--gutter, 20px) 56px; border-radius: 32px 32px 0 0; background: linear-gradient(color-mix(in srgb, var(--paper) 52%, transparent), color-mix(in srgb, var(--paper) 72%, transparent)); -webkit-backdrop-filter: blur(26px) saturate(1.25); backdrop-filter: blur(26px) saturate(1.25); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 -30px 60px -30px rgba(0, 0, 0, 0.6); }
+#projets-liste .veil .small { padding-block: 16px; }
