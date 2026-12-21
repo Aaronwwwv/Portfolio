@@ -15,5 +15,6 @@ import './glass.js';
 import './ambience.js';
 import './chart.js';
 import './fan.js';
+import './frame.js';
 
 initSwarm();
