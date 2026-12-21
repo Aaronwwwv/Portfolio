@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { shift, frameShape } from './frame.js';
+import { bubbleDiscs } from './projects-bubbles.js';
 
 // Real glass for the home cards. One WebGL canvas draws the whole background (the slow lava haze and fine contour
 // lines) and, on top of it, each card as a thick slab of glass: the middle is perfectly clear and flat, the rounded
@@ -79,9 +80,9 @@ const FRAGMENT = `
 precision highp float;
 uniform vec2 uRes;
 uniform sampler2D uScene;
-uniform vec4 uCard[4];
-uniform vec3 uShape[4];
-uniform float uAngle[4];
+uniform vec4 uCard[8];
+uniform vec3 uShape[8];
+uniform float uAngle[8];
 uniform float uRatio;
 uniform vec2 uFrame; // inset and corner radius of the home window, device px
 
@@ -96,7 +97,7 @@ void main() {
   vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
   vec3 base = scene(p);
   vec3 col = base;
-  for (int i = 0; i < 4; i += 1) {
+  for (int i = 0; i < 8; i += 1) {
     vec4 card = uCard[i];
     float uRadius = uShape[i].x;
     float uBevel = uShape[i].y;
@@ -174,9 +175,9 @@ let ratio = 1;
 let lastFrame = -1;
 let lastTime = 0;
 let colours = [[0.79, 0.66, 0.42], [0.48, 0.36, 1], [0.21, 0.78, 0.75]];
-const cardData = new Float32Array(16);
-const shapeData = new Float32Array(12);
-const angleData = new Float32Array(4);
+const cardData = new Float32Array(32);
+const shapeData = new Float32Array(24);
+const angleData = new Float32Array(8);
 let menu = null;
 let cards = [];
 
@@ -226,6 +227,7 @@ export function draw() {
   if (frameId === lastFrame) return;
   lastFrame = frameId;
   cardData.fill(0);
+  shapeData.fill(0);
   angleData.fill(0);
   if (root.dataset.page === 'accueil') {
     for (let i = 0; i < cards.length && i < 3; i += 1) {
@@ -243,6 +245,22 @@ export function draw() {
       shapeData[i * 3] = 26 * ratio;
       shapeData[i * 3 + 1] = 46 * ratio;
       shapeData[i * 3 + 2] = 0;
+    }
+  }
+  if (root.dataset.page === 'projets') {
+    // The project bubbles: glass spheres, curved almost to the middle, slots 4 to 7
+    for (let i = 0; i < bubbleDiscs.count; i += 1) {
+      const x = bubbleDiscs.data[i * 4];
+      const y = bubbleDiscs.data[i * 4 + 1];
+      const r = bubbleDiscs.data[i * 4 + 2];
+      const slot = 4 + i;
+      cardData[slot * 4] = (x - r) * ratio;
+      cardData[slot * 4 + 1] = (y - r) * ratio;
+      cardData[slot * 4 + 2] = 2 * r * ratio;
+      cardData[slot * 4 + 3] = 2 * r * ratio;
+      shapeData[slot * 3] = r * ratio;
+      shapeData[slot * 3 + 1] = r * 0.72 * ratio;
+      shapeData[slot * 3 + 2] = 0;
     }
   }
   if (menu) {
@@ -331,7 +349,7 @@ function init() {
   }
   frame.insertBefore(canvas, frame.firstChild);
   cards = [...document.querySelectorAll('.fan-card')];
-  menu = document.getElementById('gmenu');
+  menu = null; // the menu is CSS glass with the SVG lens, the same on every page
   cards.forEach((card) => { card.style.backdropFilter = ''; card.style.webkitBackdropFilter = ''; });
   root.classList.add('gl-on');
   readColours();

@@ -33,6 +33,12 @@ const smooth = (a) => (a <= SMOOTH_LO ? 0 : a >= SMOOTH_HI ? 1 : ((a - SMOOTH_LO
 
 /* 1. Lens: the displacement map of the pill, one SVG filter */
 let lensCount = 0;
+// Every glass pill of the site (menu, back buttons) gets the same lens: it bends across the rims like a glass rod,
+// the middle stays clear
+function lensPill(element) {
+  lens(element, undefined, element.offsetHeight * 0.4, 1.35, 1.7);
+}
+
 function lens(element, cornerRadius, edgeWidth = 22, strength = 1, falloff = 2.2) {
   if (!chromium) return;
   // Layout size, not the bounding box: a card is rotated and the map must stay in its own frame
@@ -87,7 +93,7 @@ function buildLens() {
   defs.innerHTML = '';
   lensCount = 0;
   // The pill bends across its whole height, like a glass rod: what passes under it is pulled toward the rims
-  lens(menu, undefined, menu.offsetHeight * 0.4, 1.35, 1.7);
+  lensPill(menu);
   if (!document.documentElement.classList.contains('gl-on')) document.querySelectorAll('.fan-card').forEach((card) => lens(card, 26, 58, -2.4, 1.35));
 }
 
@@ -260,7 +266,7 @@ window.addEventListener('section:change', () => {
   // Rebuild the lenses for what this page shows: the menu, the home cards, and the back button of a detail page
   if (chromium) requestAnimationFrame(() => {
     buildLens();
-    document.querySelectorAll('.detail-page .back').forEach((button) => { if (button.offsetWidth) lens(button); });
+    document.querySelectorAll('.detail-page .back').forEach((button) => { if (button.offsetWidth) lensPill(button); });
   });
   readFill();
   setActive(currentIndex());
