@@ -724,7 +724,8 @@ function tick(time, deltaTime) {
   const follow = 1 - (1 - TORNADO_FOLLOW) ** frames;
   // A title held in the band scrolls with the page instead of sitting under the content
   const held = (state === 'formed' || state === 'forming') && shown && shown.zone === 'band';
-  const scrollOffset = held ? -window.scrollY : 0;
+  const scrollY = window.scrollY;
+  const scrollOffset = held ? -scrollY : 0;
 
   if (state === 'warp') {
     warpFrame(frames);
@@ -753,16 +754,19 @@ function tick(time, deltaTime) {
     let alpha = particle.a;
     let dot = radius;
     if (particle.free && tornado) {
-      // Its point on the funnel: height t, orbit angle, and the near half of the orbit brighter and larger.
-      const { t } = particle;
-      const orbit = (rTop * particle.profile + rBottom) * (1 + TORNADO_ROUGHNESS * wobble(t * 3 + tornadoClock * 0.15));
-      const axis = TORNADO_BASE_X * width + TORNADO_SWAY * (0.04 + 0.1 * t) * width * Math.sin(t * 4.2 + swayPhase);
-      const angle = particle.theta0 + TORNADO_IDLE_SPEED * (0.5 + 2.2 * t) * tornadoClock;
-      const depth = Math.sin(angle);
-      particle.x += (axis + orbit * particle.jitter * Math.cos(angle) - particle.x) * follow;
-      particle.y += (t * height + orbit * TORNADO_FLATTEN * depth - particle.y) * follow;
-      if (depth <= 0) alpha *= TORNADO_FAR_ALPHA;
-      dot = radius * (depth > 0 ? TORNADO_NEAR_SIZE : TORNADO_FAR_SIZE);
+      // Dust in depth: every particle sits on a layer (profile, 0 far to 1 near). Near layers drift faster with the
+      // scroll, are larger and brighter; far ones are small, dim and nearly still, so the page reads as a deep room.
+      const z = particle.profile;
+      const anchorX = (particle.theta0 / TAU) * width;
+      const anchorY = (particle.phase / TAU) * height;
+      const targetX = anchorX + Math.sin(tornadoClock * (0.05 + 0.1 * z) + particle.phase) * (10 + 46 * z);
+      let targetY = anchorY - scrollY * (0.06 + 0.55 * z) + tornadoClock * (2 + 9 * z);
+      targetY = ((targetY % height) + height) % height;
+      if (Math.abs(targetY - particle.y) > height * 0.5) particle.y = targetY; // wrapped round: jump, do not sweep across the screen
+      else particle.y += (targetY - particle.y) * follow;
+      particle.x += (targetX - particle.x) * follow;
+      alpha *= 0.18 + 0.82 * z;
+      dot = radius * (0.5 + 1.9 * z);
     } else if (particle.free) {
       const angle = noise3D(particle.x * NOISE_SCALE, particle.y * NOISE_SCALE, flowTime) * TAU;
       particle.x += Math.cos(angle) * SWARM_SPEED * frames;
