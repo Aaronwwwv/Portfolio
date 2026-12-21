@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { draw as drawGlass } from './glass-gl.js';
 
 // The three cards of the home page lean out of a fan. With a fine pointer the fan opens toward the cursor: the card
 // nearest the pointer rises and straightens a little, the others spread; everything eases and settles by itself.
@@ -41,6 +42,7 @@ if (fan && finePointer.matches && !reducedMotion.matches) {
       card.element.style.setProperty('--hue', `${(40 + card.index * 70 + pointer * 80 * over).toFixed(1)}deg`);
       card.element.style.setProperty('--lift', `${card.lift.toFixed(1)}px`);
     }
+    drawGlass();
     if (!moving && target === 0) {
       running = false;
       gsap.ticker.remove(tick);
@@ -49,7 +51,7 @@ if (fan && finePointer.matches && !reducedMotion.matches) {
   const wake = () => {
     if (running) return;
     running = true;
-    gsap.ticker.add(tick);
+    gsap.ticker.add(tick, false, true); // first, so the glass is drawn from this frame's card positions
   };
   fan.addEventListener('pointermove', (event) => {
     const box = fan.getBoundingClientRect();

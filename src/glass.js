@@ -87,7 +87,7 @@ function buildLens() {
   defs.innerHTML = '';
   lensCount = 0;
   lens(menu);
-  document.querySelectorAll('.fan-card').forEach((card) => lens(card, 26, 58, -2.4, 1.35));
+  if (!document.documentElement.classList.contains('gl-on')) document.querySelectorAll('.fan-card').forEach((card) => lens(card, 26, 58, -2.4, 1.35));
 }
 
 /* 2. Liquid */
