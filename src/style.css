@@ -550,3 +550,12 @@ html.one-page #parcours-liste .entry ul { list-style: none; padding: 0; margin: 
 html.one-page #parcours-liste .entry ul li { margin: 0; }
 html.one-page #parcours-liste .entry ul li:not(:first-child) { display: none; }
 html.one-page #parcours-liste .entry { padding-block: 14px; }
+
+/* The fan is dealt once the intro ends: each card rises from below, the middle one last, and the avatar drops on it */
+html.rv-on:not(.is-intro) .fan-card { animation: deal 1.1s cubic-bezier(0.2, 1.2, 0.3, 1) both; animation-delay: calc(0.35s + var(--deal, 0) * 0.12s); }
+.fan-card:nth-child(1) { --deal: 0; }
+.fan-card:nth-child(3) { --deal: 1; }
+.fan-card:nth-child(2) { --deal: 2; }
+@keyframes deal { from { translate: 0 70svh; opacity: 0; } 60% { opacity: 1; } to { translate: 0 0; opacity: 1; } }
+html.rv-on:not(.is-intro) .fan-card .avatar { animation: drop 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) both; animation-delay: 1.4s; }
+@keyframes drop { from { translate: -50% -60px; opacity: 0; } to { translate: -50% 0; opacity: 1; } }
