@@ -538,3 +538,6 @@ html.rv-on:not(.is-intro) .hero .lede .w { animation: word-rise 0.9s cubic-bezie
 
 .fan-card .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.09s linear; }
 .fan-card .avatar img.on { opacity: 1; }
+
+/* Depth of field (depth.js): the blocks it moves are composited on their own */
+html.depth-on .entry, html.depth-on .exp-step, html.depth-on .small, html.depth-on .detail .card { will-change: transform, opacity; }

@@ -121,7 +121,9 @@ window.addEventListener('wheel', (event) => {
 
 /* Entrances: a block rises into place each time it comes into view and is put back when it leaves, so it plays on every
    pass. A page that is hidden reports as out of view, so each page also plays when it is shown. */
-if (!reducedMotion.matches && 'IntersectionObserver' in window) {
+// Replaced by the scroll depth of field in depth.js; kept only for the word reveal of the home statement
+root.classList.add('rv-on');
+if (false) {
   const BLOCKS = '.detail .card, .entry, .exp-step, .small, .contact-list > div';
   const blocks = [...document.querySelectorAll(BLOCKS)];
   blocks.forEach((block) => block.classList.add('rv'));
