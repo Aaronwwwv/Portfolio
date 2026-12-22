@@ -22,6 +22,7 @@ import './back.js';
 import './avatar.js';
 import './gaze.js';
 import './photo.js';
+import './video.js';
 import './depth.js';
 import './magnet.js';
 

@@ -716,3 +716,24 @@ html[data-sky="sunset"]:not([data-theme]) .exp-date { color: #EADFC4; }
 }
 html .fan-fact { color: #EADFC4; opacity: 1; }
 html:not([data-sky="sunset"]) .hero .roll { color: #DFC288; }
+
+/* ---------- Demo video at the foot of the RUGTRAAK page ---------- */
+.detail .card.registry { width: 100%; margin: 28px 0 0; padding: 0; gap: 0; overflow: hidden; }
+.player { position: relative; aspect-ratio: 16 / 9; background: #050509; z-index: 1; }
+.player video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.player.playing video { object-fit: contain; }
+.player:not(.playing)::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(transparent 45%, rgba(5, 5, 12, 0.82)); }
+.play { position: absolute; z-index: 2; left: clamp(14px, 2vw, 28px); bottom: clamp(14px, 2vw, 28px); display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 24px 8px 18px; border: 0; border-radius: 999px; background: #F5F2FF; color: #120C26; font: 600 17px/1.15 var(--body); text-align: left; cursor: pointer; transition: scale 0.15s ease; }
+.play::before { content: ""; position: absolute; inset: calc(-100vh) calc(-100vw); } /* the whole picture starts the film */
+.play small { display: block; margin-top: 2px; font: 400 13px/1.2 var(--body); }
+.play:active { scale: 0.97; }
+.play:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 3px; }
+.player:not(.playing) { overflow: hidden; }
+.playing .play { display: none; }
+.registry-text { display: grid; gap: 10px; padding: clamp(18px, 2vw, 32px); }
+.registry-text h3 { font-size: clamp(24px, 1rem + 1vw, 36px); margin: 0; }
+.registry-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.cta.quiet { background: none; color: var(--ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent); }
+@media (min-width: 1000px) {
+  .detail .card.registry { width: 88%; margin-inline: 6%; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); align-items: center; }
+}
