@@ -59,10 +59,8 @@ if (avatar) {
     if (hovered) { show('sit3'); return; }
     const wait = rand(2800, 5600);
     sinceLie += wait;
-    timer = window.setTimeout(() => {
-      if (sinceLie > 18000) { sinceLie = 0; run(LIE_DOWN); return; }
-      run(Math.random() < 0.28 ? GRIN : BLINK);
-    }, wait);
+    // He stays seated: only a blink now and then; the grin is for the cursor
+    timer = window.setTimeout(() => run(BLINK), wait);
   }
 
   if (reducedMotion) {

@@ -36,10 +36,10 @@ let lensCount = 0;
 // Every glass pill of the site (menu, back buttons) gets the same lens: it bends across the rims like a glass rod,
 // the middle stays clear
 function lensPill(element) {
-  lens(element, undefined, element.offsetHeight * 0.4, 1.35, 1.7);
+  lens(element, undefined, element.offsetHeight * 0.4, 1.35, 1.7, 2);
 }
 
-function lens(element, cornerRadius, edgeWidth = 22, strength = 1, falloff = 2.2) {
+function lens(element, cornerRadius, edgeWidth = 22, strength = 1, falloff = 2.2, spread = 1) {
   if (!chromium) return;
   // Layout size, not the bounding box: a card is rotated and the map must stay in its own frame
   const w = element.offsetWidth;
@@ -85,7 +85,7 @@ function lens(element, cornerRadius, edgeWidth = 22, strength = 1, falloff = 2.2
   lensCount += 1;
   const id = `lens${lensCount}`;
   const channel = (scale, c, matrix) => `<feDisplacementMap in="SourceGraphic" in2="m" scale="${scale}" xChannelSelector="R" yChannelSelector="G" result="d${c}"/><feColorMatrix in="d${c}" result="c${c}" values="${matrix}"/>`;
-  defs.insertAdjacentHTML('beforeend', `<filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${map.toDataURL()}" x="0" y="0" width="${w}" height="${h}" result="m" preserveAspectRatio="none"/>${channel(-26 * strength, 'r', '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0')}${channel(-30 * strength, 'g', '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0')}${channel(-34 * strength, 'b', '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0')}<feComposite in="cr" in2="cg" operator="arithmetic" k2="1" k3="1" result="rg"/><feComposite in="rg" in2="cb" operator="arithmetic" k2="1" k3="1"/></filter>`);
+  defs.insertAdjacentHTML('beforeend', `<filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${map.toDataURL()}" x="0" y="0" width="${w}" height="${h}" result="m" preserveAspectRatio="none"/>${channel(-(30 - 4 * spread) * strength, 'r', '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0')}${channel(-30 * strength, 'g', '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0')}${channel(-(30 + 4 * spread) * strength, 'b', '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0')}<feComposite in="cr" in2="cg" operator="arithmetic" k2="1" k3="1" result="rg"/><feComposite in="rg" in2="cb" operator="arithmetic" k2="1" k3="1"/></filter>`);
   element.style.backdropFilter = `url(#${id})`;
   element.style.webkitBackdropFilter = `url(#${id})`;
 }
@@ -131,12 +131,16 @@ function relief(element) {
       const edge = 1 - Math.min(1, -dist / bevel);
       const rim = edge * edge * edge;
       const facing = nx * lx + ny * ly;
-      const lit = Math.max(facing, 0) ** 1.6 * rim * 0.5;
-      const shade = 0.22 * edge * edge + Math.max(-facing, 0) ** 1.6 * rim * 0.025;
-      const alpha = lit + shade * (1 - lit);
+      // Polished, not frosted: no darkening inside, a soft sheen on the lit rim that fades over the whole bevel (no
+      // drawn outline), and a faint gloss across the top of the pill
+      const lit = Math.max(facing, 0) ** 1.4 * edge * edge * 0.28;
+      const gloss = py < H * 0.42 ? 0.09 * (1 - py / (H * 0.42)) ** 2 * Math.min(1, -dist / (6 * dpr)) : 0;
+      const shade = 0;
+      const shine = Math.min(1, lit + gloss);
+      const alpha = shine + shade * (1 - shine);
       const cover = Math.min(1, -dist / dpr); // antialiased outline
       const i = (y * W + x) * 4;
-      const white = alpha > 0 ? lit / alpha : 0;
+      const white = alpha > 0 ? shine / alpha : 0;
       data[i] = data[i + 1] = data[i + 2] = Math.round(255 * white);
       data[i + 3] = Math.round(255 * alpha * cover);
     }
