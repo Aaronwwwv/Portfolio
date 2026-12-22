@@ -84,6 +84,7 @@ uniform vec4 uCard[8];
 uniform vec3 uShape[8];
 uniform float uAngle[8];
 uniform float uRatio;
+uniform float uClock;
 uniform vec2 uFrame; // inset and corner radius of the home window, device px
 
 vec3 scene(vec2 p) { return texture2D(uScene, vec2(p.x / uRes.x, 1.0 - p.y / uRes.y)).rgb; }
@@ -99,6 +100,35 @@ void main() {
   vec3 col = base;
   for (int i = 0; i < 8; i += 1) {
     vec4 card = uCard[i];
+    if (uShape[i].z < -0.5) {
+      // Soap bubble: a clear sphere. What is behind is barely bent in the middle and pulled hard along the rim; a thin
+      // film of soap paints rainbow bands that drift with time and gather at the rim (Fresnel); two window reflections.
+      float br = card.z * 0.5;
+      vec2 bl = p - (card.xy + vec2(br));
+      float bd = length(bl) / br;
+      if (bd > 1.08) continue;
+      if (bd > 1.0) {
+        float halo = 1.0 - (bd - 1.0) / 0.08;
+        col *= 1.0 - 0.12 * halo * halo;
+        continue;
+      }
+      float bz = sqrt(max(1.0 - bd * bd, 0.0));
+      vec3 N = vec3(bl / br, bz);
+      vec2 bend = N.xy * br * 0.22 * pow(1.0 - bz, 1.5);
+      vec3 behind = vec3(scene(p - bend * 0.96).r, scene(p - bend).g, scene(p - bend * 1.05).b);
+      float fres = pow(1.0 - bz, 2.2);
+      float swirl = sin(N.x * 3.1 + uClock * 0.35) * 0.5 + sin(N.y * 4.3 - uClock * 0.27 + N.x * 2.0) * 0.5;
+      float thick = 0.55 + 0.35 * N.y + 0.25 * swirl;
+      vec3 film = 0.5 + 0.5 * cos(6.2831 * (thick * 2.2 + vec3(0.0, 0.33, 0.67)));
+      vec3 bubble = behind * (0.96 + 0.04 * bz);
+      bubble += film * (0.05 + 0.5 * fres);
+      bubble += vec3(1.0) * pow(max(dot(N, normalize(vec3(-0.45, -0.55, 0.7))), 0.0), 90.0) * 0.9;
+      bubble += vec3(1.0) * pow(max(dot(N, normalize(vec3(0.5, 0.62, 0.6))), 0.0), 140.0) * 0.35;
+      bubble += vec3(0.9, 0.95, 1.0) * smoothstep(0.86, 1.0, bd) * 0.12;
+      float aa = smoothstep(1.0, 1.0 - 1.5 / br, bd);
+      col = mix(col, bubble, aa);
+      continue;
+    }
     float uRadius = uShape[i].x;
     float uBevel = uShape[i].y;
     if (card.z < 2.0) continue;
@@ -250,9 +280,10 @@ export function draw() {
   }
   if (inView(document.getElementById('bubble-stage'))) {
     // The project bubbles: glass spheres, curved almost to the middle, slots 4 to 7
+    const stageBox = document.getElementById('bubble-stage').getBoundingClientRect();
     for (let i = 0; i < bubbleDiscs.count; i += 1) {
-      const x = bubbleDiscs.data[i * 4];
-      const y = bubbleDiscs.data[i * 4 + 1];
+      const x = stageBox.left + bubbleDiscs.data[i * 4];
+      const y = stageBox.top + bubbleDiscs.data[i * 4 + 1];
       const r = bubbleDiscs.data[i * 4 + 2];
       const slot = 4 + i;
       cardData[slot * 4] = (x - r) * ratio;
@@ -260,8 +291,8 @@ export function draw() {
       cardData[slot * 4 + 2] = 2 * r * ratio;
       cardData[slot * 4 + 3] = 2 * r * ratio;
       shapeData[slot * 3] = r * ratio;
-      shapeData[slot * 3 + 1] = r * 0.72 * ratio;
-      shapeData[slot * 3 + 2] = 0;
+      shapeData[slot * 3 + 1] = r * ratio;
+      shapeData[slot * 3 + 2] = -1; // a soap bubble, shaded apart
     }
   }
   if (menu) {
@@ -297,6 +328,7 @@ export function draw() {
   gl.uniform2f(uniforms.uRes, canvas.width, canvas.height);
   gl.uniform2f(uniforms.uFrame, frameShape.inset * ratio, frameShape.radius * ratio);
   gl.uniform4fv(uniforms.uCard, cardData);
+  gl.uniform1f(uniforms.uClock, gsap.ticker.time);
   gl.uniform3fv(uniforms.uShape, shapeData);
   gl.uniform1fv(uniforms.uAngle, angleData);
   gl.uniform1f(uniforms.uRatio, ratio);
@@ -340,7 +372,7 @@ function init() {
     ['uRes', 'uSmall', 'uTime', 'uShift', 'uC1', 'uC2', 'uC3'].forEach((name) => {
       sceneUniforms[name] = gl.getUniformLocation(sceneProgram, name);
     });
-    ['uRes', 'uScene', 'uCard', 'uShape', 'uAngle', 'uRatio', 'uFrame'].forEach((name) => {
+    ['uRes', 'uScene', 'uCard', 'uShape', 'uAngle', 'uRatio', 'uFrame', 'uClock'].forEach((name) => {
       uniforms[name] = gl.getUniformLocation(program, name);
     });
   } catch (error) {

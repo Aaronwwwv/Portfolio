@@ -471,7 +471,7 @@ html.gl-on #frame b { display: none; }
    from the top left, the opposite rim is faintly lit, and a soft shadow lifts the pill off the page. */
 html .gmenu, html button.back, html .pill {
   background: color-mix(in srgb, var(--paper) 26%, transparent);
-  box-shadow: inset 1.5px 1.5px 1px -0.5px rgba(255, 255, 255, 0.42), inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.13), inset 0 0 16px rgba(255, 255, 255, 0.045), 0 16px 34px -14px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 8px 46px rgba(0, 0, 0, 0.36);
   border: 0;
 }
 html .gmenu::after, html button.back::after, html .pill::after { display: none; }
@@ -518,3 +518,6 @@ html.rv-on:not(.is-intro) .hero .lede .w { animation: word-rise 0.9s cubic-bezie
 
 @media (min-width: 761px) { .fan-card { aspect-ratio: 5 / 5.4; } }
 @media (max-width: 760px) { .fan-card .avatar { width: 66%; left: 58%; } }
+
+/* The relief of every glass pill (glass.js), under the liquid and the labels */
+.gmenu canvas.relief, button.back canvas.relief, .pill canvas.relief { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; border-radius: inherit; }

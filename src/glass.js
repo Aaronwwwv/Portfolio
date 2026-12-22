@@ -89,7 +89,67 @@ function lens(element, cornerRadius, edgeWidth = 22, strength = 1, falloff = 2.2
   element.style.backdropFilter = `url(#${id})`;
   element.style.webkitBackdropFilter = `url(#${id})`;
 }
+// Relief of a glass pill, the look of the menu as it was drawn on the aurora: a bevel about 20 px wide that darkens a
+// little toward the rim, a rim that catches light from the top left and a faint shade on the opposite rim. Painted once
+// per size into a canvas inside the pill, so it is the same on every page and theme and costs nothing per frame.
+function relief(element) {
+  const w = element.offsetWidth;
+  const h = element.offsetHeight;
+  if (w < 8 || h < 8) return;
+  let canvas = element.querySelector(':scope > canvas.relief');
+  if (!canvas) {
+    canvas = document.createElement('canvas');
+    canvas.className = 'relief';
+    canvas.setAttribute('aria-hidden', 'true');
+    element.prepend(canvas);
+  }
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = Math.round(w * dpr);
+  const H = Math.round(h * dpr);
+  if (canvas.width === W && canvas.height === H) return;
+  canvas.width = W;
+  canvas.height = H;
+  const context = canvas.getContext('2d');
+  const image = context.createImageData(W, H);
+  const data = image.data;
+  const r = H / 2;
+  const bevel = Math.min(20, h * 0.36) * dpr;
+  const lx = -0.55;
+  const ly = -0.83;
+  for (let y = 0; y < H; y += 1) {
+    for (let x = 0; x < W; x += 1) {
+      const px = x + 0.5;
+      const py = y + 0.5;
+      const cx = Math.min(Math.max(px, r), W - r);
+      const dx = px - cx;
+      const dy = py - r;
+      const len = Math.hypot(dx, dy) || 1;
+      const dist = len - r;
+      if (dist > 0) continue;
+      const nx = dx / len;
+      const ny = dy / len;
+      const edge = 1 - Math.min(1, -dist / bevel);
+      const rim = edge * edge * edge;
+      const facing = nx * lx + ny * ly;
+      const lit = Math.max(facing, 0) ** 1.6 * rim * 0.5;
+      const shade = 0.22 * edge * edge + Math.max(-facing, 0) ** 1.6 * rim * 0.025;
+      const alpha = lit + shade * (1 - lit);
+      const cover = Math.min(1, -dist / dpr); // antialiased outline
+      const i = (y * W + x) * 4;
+      const white = alpha > 0 ? lit / alpha : 0;
+      data[i] = data[i + 1] = data[i + 2] = Math.round(255 * white);
+      data[i + 3] = Math.round(255 * alpha * cover);
+    }
+  }
+  context.putImageData(image, 0, 0);
+}
+
+function reliefAll() {
+  document.querySelectorAll('.gmenu, button.back, .pill').forEach((element) => { if (element.offsetWidth) relief(element); });
+}
+
 function buildLens() {
+  reliefAll();
   defs.innerHTML = '';
   lensCount = 0;
   // The pill bends across its whole height, like a glass rod: what passes under it is pulled toward the rims
@@ -264,6 +324,7 @@ function snap() {
 }
 
 window.addEventListener('section:change', () => {
+  requestAnimationFrame(reliefAll);
   // Rebuild the lenses for what this page shows: the menu, the home cards, and the back button of a detail page
   if (chromium) requestAnimationFrame(() => {
     buildLens();
@@ -284,6 +345,7 @@ window.addEventListener('resize', () => {
 
 // Item widths depend on the font, so everything is measured once it has loaded
 const start = () => {
+  reliefAll();
   active = currentIndex();
   links.forEach((link, k) => link.classList.toggle('on', k === active));
   links[active]?.setAttribute('aria-current', 'page');

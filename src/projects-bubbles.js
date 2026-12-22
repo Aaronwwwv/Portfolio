@@ -822,9 +822,10 @@ function startPhysics() {
       deform(context, squashAxis[slot], squash[slot]);
       deform(context, stretchAxis[slot], stretch[slot]);
       if (n < 4) {
-        bubbleDiscs.data[n * 4] = stageLeft + x;
-        bubbleDiscs.data[n * 4 + 1] = stageTop + y;
-        bubbleDiscs.data[n * 4 + 2] = radius * (1 + 0.5 * (squash[slot] + stretch[slot]) * 0);
+        // Relative to the stage: the glass reads the stage's place itself, in the same frame it draws
+        bubbleDiscs.data[n * 4] = x;
+        bubbleDiscs.data[n * 4 + 1] = y;
+        bubbleDiscs.data[n * 4 + 2] = radius;
         bubbleDiscs.data[n * 4 + 3] = 0;
       }
       if (set.logo) {
