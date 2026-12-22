@@ -153,7 +153,7 @@ function navigate(route) {
     lenis.scrollTo(top, { duration: reducedMotion.matches ? 0 : 1.2, immediate: reducedMotion.matches, force: true });
     return;
   }
-  if (!previous.detail && route.detail) left = { view: route.view, y: lenis.scroll };
+  if (!previous.detail && route.detail && spied === route.view) left = { view: route.view, y: lenis.scroll };
   // A warp or a fade cut short ends in its end state, so the DOM always starts from a page at rest.
   finishTransition();
   timeline?.kill();

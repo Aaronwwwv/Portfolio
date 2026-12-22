@@ -8,7 +8,7 @@ const PULL = 0.3;
 const MAX = 8; // px
 
 if (finePointer && !reducedMotion) {
-  document.querySelectorAll('.pill, button.back').forEach((pill) => {
+  document.querySelectorAll('a.pill, button.back').forEach((pill) => {
     const label = pill.querySelector('span');
     const x = gsap.quickTo(pill, 'x', { duration: 0.5, ease: 'power3.out' });
     const y = gsap.quickTo(pill, 'y', { duration: 0.5, ease: 'power3.out' });

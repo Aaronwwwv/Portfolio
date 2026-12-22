@@ -635,3 +635,36 @@ figcaption a { color: inherit; opacity: 0.86; }
 .has-hero > .photo-hero.wide ~ .detail { margin-top: 12px; }
 /* The label of a glass pill sits in its middle whatever the grid around it does */
 button.back { align-content: center; line-height: 1; }
+
+/* ---------- The sun button and its three skies, on an arc beside the menu ---------- */
+.gmenu { left: calc(50% - 33px); }
+.sky-btn { position: absolute; left: calc(100% + 10px); top: 0; width: 100%; max-width: 56px; height: 100%; min-height: 56px; padding: 0; cursor: pointer; }
+.sky-btn svg { display: block; transition: rotate 0.7s cubic-bezier(0.2, 1.3, 0.4, 1); }
+.sky-btn[aria-expanded="true"] svg { rotate: 67.5deg; }
+.skies { position: absolute; left: calc(100% + 38px); top: 50%; width: 0; height: 0; z-index: -1; }
+.skies button { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; padding: 0; border: 0; background: none; cursor: pointer; opacity: 0; transform: scale(0.2); transition: transform 0.5s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.25s ease; }
+.skies button:nth-child(2) { transition-delay: 0.05s; }
+.skies button:nth-child(3) { transition-delay: 0.1s; }
+.skies.open button { opacity: 1; transform: translate(var(--x), var(--y)); }
+.skies i { display: block; width: 52px; height: 52px; border-radius: 50%; box-shadow: inset 0 9px 14px -8px rgba(255, 255, 255, 0.6), inset 0 -10px 16px -8px rgba(0, 0, 0, 0.55), 0 10px 26px -8px rgba(0, 0, 0, 0.7); transition: scale 0.3s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.skies [data-sky="aurores"] i { background: linear-gradient(90deg, #04060e 8%, #1c3f9c 30%, #05070f 50%, #8d7443 70%, #05060c 92%); }
+.skies [data-sky="nuit"] i { background: linear-gradient(#0a1230 0 24%, #1c3f9c 40%, #3a1a66 58%, #7b2f86 78%, #22103f); }
+.skies [data-sky="sunset"] i { background: linear-gradient(#2b1d4a, #a8472f 42%, #f0a13a 66%, #7a2f5c 84%, #2a1238); }
+.skies b { position: absolute; left: 64px; top: 50%; translate: 0 -50%; white-space: nowrap; font: 600 15px/1 var(--body); color: var(--ink); text-shadow: 0 0 10px var(--paper), 0 0 4px var(--paper), 0 0 2px var(--paper); }
+.skies [aria-pressed="true"] b { color: var(--accent-text); }
+.skies button:focus-visible { outline: none; }
+.skies button:focus-visible i, .skies [aria-pressed="true"] i { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .skies button:hover i { scale: 1.1; } }
+/* No room for three names on a phone: only the chosen or touched one is named, above the arc */
+@media (max-width: 760px) { .skies b { display: none; } .skies::after { content: attr(data-name); position: absolute; right: 152px; top: -84px; white-space: nowrap; font: 600 16px/1 var(--body); color: var(--ink); opacity: 0; transition: opacity 0.3s ease; } .skies.open::after { opacity: 1; } .skies::before { left: -330px; top: -240px; width: 480px; height: 360px; } }
+@media (max-width: 350px) { .gmenu a { padding: 0 7px; font-size: 13px; } }
+
+/* The top of the screen keeps its sky: text leaving there fades through a short, light veil instead of a black band */
+.topfade { height: 84px; background: linear-gradient(color-mix(in srgb, var(--paper) 62%, transparent), transparent); }
+
+/* Under a bright sky the small gold text turns to cream */
+html[data-sky="sunset"]:not([data-theme]) { --accent-text: #FFE2B8; --muted: #F1DFCF; --glass-fill: #E3B872; }
+html[data-sky="sunset"]:not([data-theme]) .hero .roll, html[data-sky="sunset"]:not([data-theme]) .section-head h2 { text-shadow: 0 1px 14px rgba(30, 10, 20, 0.55); }
+/* While the skies are offered, the page darkens softly around them so their names read */
+.skies::before { content: ""; position: absolute; left: -260px; top: -300px; width: 640px; height: 480px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--paper) 86%, transparent) 30%, transparent); opacity: 0; transition: opacity 0.35s ease; pointer-events: none; }
+.skies.open::before { opacity: 1; }

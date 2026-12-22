@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { shift, frameShape } from './frame.js';
 import { road } from './road.js';
+import { sky, readSky } from './sky.js';
 import { bubbleDiscs } from './projects-bubbles.js';
 
 // Real glass for the home cards. One WebGL canvas draws the whole background (the slow lava haze and fine contour
@@ -26,6 +27,9 @@ uniform vec2 uShift;
 uniform vec3 uC1;
 uniform vec3 uC2;
 uniform vec3 uC3;
+uniform vec4 uPair; // sky above and below the band, for the old choice then the new one: 0 auroras, 1 sunset
+uniform vec4 uSky; // phase above the band, phase below, top of the band, px of softness
+uniform vec3 uReveal; // opening circle of a new choice: centre, radius (below 0: none)
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
   vec2 i = floor(p);
@@ -45,9 +49,9 @@ float fbm(vec2 p) {
 }
 
 // The scene behind the glass: deep space with four auroral veils, blue and gold. Each veil runs mostly upright, its
-// line bending slowly from top to bottom like a ribbon in thick liquid; inside it, faint vertical rays; it thins and
-// fades toward the top and the bottom so no veil has a hard end.
-vec3 scene(vec2 p) {
+// line bending slowly from top to bottom like a ribbon in thick liquid; inside it, faint vertical rays; it runs
+// out of the top of the screen and fades toward the bottom.
+vec3 auroras(vec2 p) {
   vec2 q = p / uRes.y * 0.85 + uShift * vec2(-0.02, -0.028);
   float t = uTime * 0.012;
   float span = uRes.x / uRes.y * 0.85;
@@ -64,11 +68,67 @@ vec3 scene(vec2 p) {
     float ribbon = exp(-dx * dx / (width * width));
     float rays = 0.4 + 0.6 * fbm(vec2(dx * 16.0 + fk * 3.0, y * 0.6 - t * 2.0));
     rays = pow(rays, 1.8) * 2.0;
-    float env = smoothstep(-0.05, 0.3, y) * (1.0 - smoothstep(0.55, 0.95, y));
+    float env = 1.0 - smoothstep(0.5, 0.98, y);
     env *= 0.45 + 0.55 * fbm(vec2(fk * 4.0, y * 1.6 + t));
     col += tint * ribbon * rays * env * 0.36;
   }
   col += uC2 * 0.03 * fbm(q * 0.7 + t);
+  return col;
+}
+
+vec3 three(vec3 a, vec3 b, vec3 c, float f) { return f < 0.5 ? mix(a, b, f * 2.0) : mix(b, c, f * 2.0 - 1.0); }
+
+// A blurred sunset. f: 0 golden, 0.5 red-orange, 1 the violet end of dusk. The sun sinks behind the horizon as f grows;
+// long clouds drift slowly, lit from below on the side of the sun.
+vec3 sunset(vec2 p, float f) {
+  vec2 q = p / uRes.y + vec2(uShift.x, min(uShift.y, 1.6)) * vec2(-0.012, -0.02); // the horizon stays on screen
+  float t = uTime * 0.008;
+  float span = uRes.x / uRes.y;
+  vec3 high = three(vec3(0.085, 0.065, 0.165), vec3(0.060, 0.035, 0.140), vec3(0.030, 0.020, 0.095), f);
+  vec3 middle = three(vec3(0.400, 0.165, 0.120), vec3(0.330, 0.090, 0.170), vec3(0.170, 0.060, 0.260), f);
+  vec3 low = three(vec3(0.690, 0.340, 0.105), vec3(0.620, 0.205, 0.125), vec3(0.330, 0.125, 0.370), f);
+  vec3 light = three(vec3(1.000, 0.700, 0.300), vec3(1.000, 0.420, 0.220), vec3(0.720, 0.300, 0.560), f);
+  float line = 0.74;
+  float y = clamp(q.y / line, 0.0, 1.4);
+  vec3 col = mix(high, middle, smoothstep(0.05, 0.62, y));
+  col = mix(col, low, smoothstep(0.50, 1.0, y));
+  vec2 sun = vec2(span * 0.70, mix(0.50, 0.86, f));
+  float far = length((q - sun) * vec2(0.8, 1.0));
+  col += light * exp(-far * far * 14.0) * mix(0.42, 0.10, f);
+  col += light * (1.0 - smoothstep(0.045, 0.085, length(q - sun))) * (1.0 - smoothstep(0.35, 0.75, f)) * 0.55;
+  vec2 c = vec2(q.x * 1.15 + t, q.y * 2.7);
+  vec2 bend = vec2(fbm(c * 1.1 + 3.0), fbm(c * 1.1 + vec2(7.0, 1.0) - t));
+  float cloud = fbm(c * 1.05 + bend * 1.3);
+  float under = fbm(c * 1.05 + bend * 1.3 + vec2(0.10, 0.34)); // the same cloud a little toward the sun
+  float body = smoothstep(0.36, 0.60, cloud) * smoothstep(-0.10, 0.22, q.y) * (1.0 - smoothstep(line - 0.02, line + 0.12, q.y));
+  vec3 shade = mix(high * 1.35, middle * 0.62, smoothstep(0.1, 0.8, y));
+  float lit = clamp((cloud - under) * 4.0 + 0.16, 0.0, 1.0);
+  col = mix(col, shade + mix(low, light, 0.35) * lit * 0.75, body * 0.88);
+  col *= mix(0.60, 1.0, smoothstep(0.05, 0.62, q.x / span)); // the side away from the sun, where the text stands, is darker
+  // Under the horizon: dark land, a last glow along its edge
+  float ground = smoothstep(line - 0.03, line + 0.16, q.y);
+  col = mix(col, high * 0.42 + low * 0.10 * exp(-(q.y - line) * 9.0), ground);
+  return col;
+}
+
+vec3 pick(float which, vec2 p, float f) { return which < 0.5 ? auroras(p) : sunset(p, f); }
+
+vec3 scene(vec2 p) {
+  vec2 pair = uPair.zw;
+  if (uReveal.z >= 0.0 && distance(p, uReveal.xy) > uReveal.z) pair = uPair.xy;
+  float below = pair.x == pair.y ? 0.0 : smoothstep(-uSky.w, uSky.w, p.y - uSky.z);
+  vec3 col = vec3(0.0);
+  if (below < 1.0) {
+    // The sky above the band is pressed into what is left over it
+    float room = clamp(uSky.z / uRes.y, 0.12, 1.0);
+    vec2 pressed = pair.x == pair.y ? p : vec2(p.x, p.y * pow(1.0 / room, 0.8));
+    col += pick(pair.x, pressed, uSky.x) * (1.0 - below);
+  }
+  if (below > 0.0) col += pick(pair.y, p, uSky.y) * below;
+  if (uReveal.z >= 0.0) {
+    float ring = exp(-pow((distance(p, uReveal.xy) - uReveal.z) / (uRes.y * 0.035), 2.0));
+    col += vec3(0.9, 0.7, 0.5) * ring * 0.10;
+  }
   return col;
 }
 
@@ -96,30 +156,33 @@ uniform vec2 uRoadForm; // half width, bend
 float roadCentre(float z) { return uRoadForm.y * (170.0 * sin(z * 0.0011) + 90.0 * sin(z * 0.00053 + 1.0)); }
 
 // The education road (road.js): each pixel under the horizon is cast onto the ground, then lit by where it falls
-vec3 roadLight(vec2 p) {
+vec3 laidRoad(vec3 behind, vec2 p) {
   vec2 q = p / uRatio;
   float y = q.y - uRoad.x;
   float below = y - uRoadEye.x;
-  if (below < 1.0 || y > uRoad.y) return vec3(0.0);
+  if (below < 1.0 || y > uRoad.y) return behind;
   float d = uRoadEye.y * uRoadEye.z / below;
   float z = uRoad.z + d;
   float x = (q.x - uRes.x / uRatio * 0.5) * d / uRoadEye.z + uRoadEye.w;
   float u = (x - roadCentre(z)) / uRoadForm.x;
-  float fog = exp(-max(d - uRoadEye.z * 0.8, 0.0) / 2300.0) * smoothstep(0.0, 26.0, below);
-  float px = d / uRoadEye.z / uRoadForm.x; // one screen px, in road half widths
   float a = abs(u);
-  float edge = exp(-pow((a - 1.0) / (0.012 + 1.3 * px), 2.0)) + 0.30 * exp(-abs(a - 1.0) * 7.0);
-  float inside = 1.0 - smoothstep(0.96, 1.0, a);
+  if (a > 2.2) return behind;
+  float fog = exp(-max(d - uRoadEye.z * 0.8, 0.0) / 2300.0) * smoothstep(0.0, 26.0, below);
+  float foot = 1.0 - smoothstep(uRoad.y - 70.0, uRoad.y, y);
+  float px = d / uRoadEye.z / uRoadForm.x; // one screen px, in road half widths
+  // The surface hides the sky behind it: solid near the viewer, clearer and clearer into the distance
+  float inside = 1.0 - smoothstep(1.0 - 1.5 * px, 1.0 + 1.5 * px, a);
+  vec3 asphalt = vec3(0.020, 0.022, 0.034) + vec3(0.020, 0.026, 0.046) * (1.0 - a * a);
+  vec3 c = mix(behind, asphalt, inside * clamp(pow(fog, 0.55) * 1.04, 0.0, 0.985) * foot);
+  float edge = exp(-pow((a - 1.0) / (0.012 + 1.3 * px), 2.0)) + 0.22 * exp(-abs(a - 1.0) * 9.0);
   float slab = fract(z / 300.0);
   float dash = smoothstep(0.06, 0.12, slab) * (1.0 - smoothstep(0.48, 0.54, slab)) * exp(-pow(u / (0.016 + 1.3 * px), 2.0));
-  float sheen = inside * (0.05 + 0.10 * (1.0 - a * a));
-  vec3 light = vec3(0.86, 0.70, 0.42) * edge * 0.62 + vec3(0.92, 0.92, 1.0) * dash * 0.4 + vec3(0.20, 0.40, 0.95) * sheen;
-  return light * fog * uRoad.w * (1.0 - smoothstep(uRoad.y - 70.0, uRoad.y, y));
+  return c + (vec3(0.86, 0.70, 0.42) * edge * 0.62 + vec3(0.92, 0.92, 1.0) * dash * 0.5) * fog * foot;
 }
 
 vec3 scene(vec2 p) {
   vec3 c = texture2D(uScene, vec2(p.x / uRes.x, 1.0 - p.y / uRes.y)).rgb;
-  if (uRoad.w > 0.0) c += roadLight(p);
+  if (uRoad.w > 0.0) c = laidRoad(c, p);
   return c;
 }
 float grain(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -239,6 +302,7 @@ let sceneProgram = null;
 let sceneTexture = null;
 let sceneBuffer = null;
 const sceneUniforms = {};
+let skyFrame = 0;
 let smallW = 2;
 let smallH = 2;
 let canvas = null;
@@ -319,7 +383,7 @@ export function draw() {
       cardData[i * 4 + 3] = h * ratio;
       shapeData[i * 3] = 26 * ratio;
       shapeData[i * 3 + 1] = 46 * ratio;
-      shapeData[i * 3 + 2] = 0;
+      shapeData[i * 3 + 2] = sky.to[0] === 1 ? 0.62 : 0; // against a sunset the cards take a smoked tint, for their text
     }
   }
   if (inView(document.getElementById('bubble-stage'))) {
@@ -351,7 +415,7 @@ export function draw() {
       cardData[slot * 4 + 3] = slab.h * ratio;
       shapeData[slot * 3] = 24 * slab.s * ratio;
       shapeData[slot * 3 + 1] = 40 * slab.s * ratio;
-      shapeData[slot * 3 + 2] = road.bend < 1 ? 0.55 : 0.12; // on a phone the road runs behind the text
+      shapeData[slot * 3 + 2] = road.bend < 1 || sky.to[0] === 1 ? 0.55 : 0.12; // on a phone the road runs behind the text
       fadeData[slot] = slab.a;
     }
   }
@@ -367,7 +431,7 @@ export function draw() {
     cardData[slot * 4 + 3] = box.height * ratio;
     shapeData[slot * 3] = 20 * ratio;
     shapeData[slot * 3 + 1] = 32 * ratio;
-    shapeData[slot * 3 + 2] = 0;
+    shapeData[slot * 3 + 2] = sky.to[0] === 1 ? 0.35 : 0;
   }
   if (menu) {
     // The menu pill: same glass, a thinner bevel, a little darker inside so its labels stay readable
@@ -380,7 +444,13 @@ export function draw() {
     shapeData[10] = Math.min(20, box.height * 0.36) * ratio;
     shapeData[11] = 0.0;
   }
-  // Pass 1: the aurora into the small texture
+  // The sky moves slowly: on touch screens it is redrawn every other frame, except while the band wipes it or a new one opens
+  const { from, to, reveal, border } = sky;
+  const wiping = reveal.r >= 0 || (to[0] !== to[1] && border > -80 && border < window.innerHeight + 80) || from !== to;
+  skyFrame += 1;
+  const paintSky = finePointer || reducedMotion || wiping || skyFrame % 2 === 0;
+  // Pass 1: the sky into the small texture
+  if (paintSky) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, sceneBuffer);
   gl.viewport(0, 0, smallW, smallH);
   gl.useProgram(sceneProgram);
@@ -391,7 +461,12 @@ export function draw() {
   gl.uniform3fv(sceneUniforms.uC1, colours[0]);
   gl.uniform3fv(sceneUniforms.uC2, colours[1]);
   gl.uniform3fv(sceneUniforms.uC3, colours[2]);
+  readSky();
+  gl.uniform4f(sceneUniforms.uPair, sky.from[0], sky.from[1], sky.to[0], sky.to[1]);
+  gl.uniform4f(sceneUniforms.uSky, sky.phase, sky.phaseBelow, sky.border * ratio, 26 * ratio);
+  gl.uniform3f(sceneUniforms.uReveal, sky.reveal.x * ratio, sky.reveal.y * ratio, sky.reveal.r < 0 ? -1 : sky.reveal.r * ratio);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
   // Pass 2: compose on screen
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   gl.viewport(0, 0, canvas.width, canvas.height);
@@ -447,7 +522,7 @@ function init() {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    ['uRes', 'uSmall', 'uTime', 'uShift', 'uC1', 'uC2', 'uC3'].forEach((name) => {
+    ['uRes', 'uSmall', 'uTime', 'uShift', 'uC1', 'uC2', 'uC3', 'uPair', 'uSky', 'uReveal'].forEach((name) => {
       sceneUniforms[name] = gl.getUniformLocation(sceneProgram, name);
     });
     ['uRes', 'uScene', 'uCard', 'uShape', 'uAngle', 'uRatio', 'uFrame', 'uClock', 'uFade', 'uRoad', 'uRoadEye', 'uRoadForm'].forEach((name) => {
@@ -467,7 +542,9 @@ function init() {
   resize();
   window.addEventListener('resize', resize);
   window.addEventListener('section:change', () => { readColours(); draw(); });
+  window.addEventListener('sky:change', () => requestAnimationFrame(draw));
   if (reducedMotion) {
+    window.addEventListener('scroll', () => requestAnimationFrame(draw), { passive: true });
     draw();
     window.addEventListener('section:change', () => requestAnimationFrame(draw));
   } else {
