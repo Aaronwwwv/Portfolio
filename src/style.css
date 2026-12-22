@@ -668,3 +668,13 @@ html[data-sky="sunset"]:not([data-theme]) .hero .roll, html[data-sky="sunset"]:n
 /* While the skies are offered, the page darkens softly around them so their names read */
 .skies::before { content: ""; position: absolute; left: -260px; top: -300px; width: 640px; height: 480px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--paper) 86%, transparent) 30%, transparent); opacity: 0; transition: opacity 0.35s ease; pointer-events: none; }
 .skies.open::before { opacity: 1; }
+
+/* Text on a photo is light whatever the theme of the page */
+.hero-title, .photo-hero figcaption { --ink: #FBF4E6; color: var(--ink); text-shadow: 0 1px 16px rgba(0, 0, 0, 0.6), 0 0 3px rgba(0, 0, 0, 0.4); }
+.hero-title .cta { justify-self: start; margin-top: 18px; text-shadow: none; }
+.photo-hero { height: 72svh; background: #14141a; }
+/* Pages with an ambience of their own have no sky to choose: the sun button leaves and the menu is centred again */
+html[data-theme]:not([data-theme="cointegration"]) .sky-btn, html[data-theme]:not([data-theme="cointegration"]) .skies { display: none; }
+html[data-theme]:not([data-theme="cointegration"]) .gmenu { left: 50%; }
+/* The back pill over a photo: light label, dark halo, on every theme */
+.has-hero > .back { --ink: #FBF4E6; --paper: #0A0A10; }
