@@ -27,3 +27,15 @@ if (finePointer && !reducedMotion) {
     });
   });
 }
+
+// The sheen of every glass pill follows the cursor along its length (style.css draws it)
+if (finePointer && !reducedMotion) {
+  document.querySelectorAll('.gmenu, .pill, button.back').forEach((pill) => {
+    pill.addEventListener('pointermove', (event) => {
+      const box = pill.getBoundingClientRect();
+      pill.style.setProperty('--mx', `${(((event.clientX - box.left) / box.width) * 100).toFixed(1)}%`);
+      pill.style.setProperty('--sheen', '1');
+    });
+    pill.addEventListener('pointerleave', () => pill.style.setProperty('--sheen', '0'));
+  });
+}

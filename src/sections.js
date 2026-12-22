@@ -196,7 +196,7 @@ function onKeyDown(event) {
 }
 
 // The warp into an experience starts from the middle of the link that was clicked (or activated from the keyboard).
-document.querySelectorAll('a.exp-link, a.small-link').forEach((link) => {
+document.querySelectorAll('a.exp-link, a.small-link, a.fan-card').forEach((link) => {
   link.addEventListener('click', () => {
     const box = link.getBoundingClientRect();
     pendingOrigin = { x: box.left + box.width / 2, y: box.top + box.height / 2 };

@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { shift, frameShape } from './frame.js';
+import { road } from './road.js';
 import { bubbleDiscs } from './projects-bubbles.js';
 
 // Real glass for the home cards. One WebGL canvas draws the whole background (the slow lava haze and fine contour
@@ -87,7 +88,40 @@ uniform float uRatio;
 uniform float uClock;
 uniform vec2 uFrame; // inset and corner radius of the home window, device px
 
-vec3 scene(vec2 p) { return texture2D(uScene, vec2(p.x / uRes.x, 1.0 - p.y / uRes.y)).rgb; }
+uniform float uFade[12];
+uniform vec4 uRoad; // stage top, stage height, camera depth, strength (0: no road); CSS px
+uniform vec4 uRoadEye; // horizon, eye height, focal length, camera x; CSS px
+uniform vec2 uRoadForm; // half width, bend
+
+float roadCentre(float z) { return uRoadForm.y * (170.0 * sin(z * 0.0011) + 90.0 * sin(z * 0.00053 + 1.0)); }
+
+// The education road (road.js): each pixel under the horizon is cast onto the ground, then lit by where it falls
+vec3 roadLight(vec2 p) {
+  vec2 q = p / uRatio;
+  float y = q.y - uRoad.x;
+  float below = y - uRoadEye.x;
+  if (below < 1.0 || y > uRoad.y) return vec3(0.0);
+  float d = uRoadEye.y * uRoadEye.z / below;
+  float z = uRoad.z + d;
+  float x = (q.x - uRes.x / uRatio * 0.5) * d / uRoadEye.z + uRoadEye.w;
+  float u = (x - roadCentre(z)) / uRoadForm.x;
+  float fog = exp(-max(d - uRoadEye.z * 0.8, 0.0) / 2300.0) * smoothstep(0.0, 26.0, below);
+  float px = d / uRoadEye.z / uRoadForm.x; // one screen px, in road half widths
+  float a = abs(u);
+  float edge = exp(-pow((a - 1.0) / (0.012 + 1.3 * px), 2.0)) + 0.30 * exp(-abs(a - 1.0) * 7.0);
+  float inside = 1.0 - smoothstep(0.96, 1.0, a);
+  float slab = fract(z / 300.0);
+  float dash = smoothstep(0.06, 0.12, slab) * (1.0 - smoothstep(0.48, 0.54, slab)) * exp(-pow(u / (0.016 + 1.3 * px), 2.0));
+  float sheen = inside * (0.05 + 0.10 * (1.0 - a * a));
+  vec3 light = vec3(0.86, 0.70, 0.42) * edge * 0.62 + vec3(0.92, 0.92, 1.0) * dash * 0.4 + vec3(0.20, 0.40, 0.95) * sheen;
+  return light * fog * uRoad.w * (1.0 - smoothstep(uRoad.y - 70.0, uRoad.y, y));
+}
+
+vec3 scene(vec2 p) {
+  vec3 c = texture2D(uScene, vec2(p.x / uRes.x, 1.0 - p.y / uRes.y)).rgb;
+  if (uRoad.w > 0.0) c += roadLight(p);
+  return c;
+}
 float grain(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float box(vec2 p, vec2 b, float r) {
   vec2 q = abs(p) - b + r;
@@ -146,7 +180,7 @@ void main() {
     if (d > 0.0) {
       // Soft shadow on the page under the slab
       float s = 1.0 - clamp(d / (60.0 * uRatio), 0.0, 1.0);
-      col *= 1.0 - 0.16 * s * s;
+      col *= 1.0 - 0.16 * s * s * uFade[i];
       continue;
     }
     float t = clamp(-d / uBevel, 0.0, 1.0);
@@ -176,7 +210,7 @@ void main() {
     refracted += vec3(1.0) * band * (1.0 - x * 0.5);
     
     float edge = smoothstep(-1.2 * uRatio, 0.0, d);
-    col = mix(refracted, col, edge * 0.55);
+    col = mix(col, mix(refracted, col, edge * 0.55), uFade[i]);
   }
   // Film grain, fixed on the screen: it also hides banding in the dark blends
   col += (grain(gl_FragCoord.xy) - 0.5) * 0.035;
@@ -216,6 +250,7 @@ let colours = [[0.79, 0.66, 0.42], [0.48, 0.36, 1], [0.21, 0.78, 0.75]];
 const cardData = new Float32Array(48);
 const shapeData = new Float32Array(36);
 const angleData = new Float32Array(12);
+const fadeData = new Float32Array(12);
 let menu = null;
 let cards = [];
 
@@ -267,6 +302,7 @@ export function draw() {
   cardData.fill(0);
   shapeData.fill(0);
   angleData.fill(0);
+  fadeData.fill(1);
   const inView = (element) => { if (!element || !element.offsetWidth) return false; const r = element.getBoundingClientRect(); return r.bottom > -80 && r.top < window.innerHeight + 80; };
   if (inView(document.querySelector('.fan'))) {
     for (let i = 0; i < cards.length && i < 3; i += 1) {
@@ -301,6 +337,22 @@ export function draw() {
       shapeData[slot * 3] = r * ratio;
       shapeData[slot * 3 + 1] = r * ratio;
       shapeData[slot * 3 + 2] = -1; // a soap bubble, shaded apart
+    }
+  }
+  // The degrees along the road take the slots of the bubbles, which are never on screen with them
+  if (road.on && road.visible && cardData[18] === 0) {
+    for (let i = 0; i < 3; i += 1) {
+      const slab = road.slabs[i];
+      if (slab.a <= 0.01) continue;
+      const slot = 4 + i;
+      cardData[slot * 4] = slab.x * ratio;
+      cardData[slot * 4 + 1] = slab.y * ratio;
+      cardData[slot * 4 + 2] = slab.w * ratio;
+      cardData[slot * 4 + 3] = slab.h * ratio;
+      shapeData[slot * 3] = 24 * slab.s * ratio;
+      shapeData[slot * 3 + 1] = 40 * slab.s * ratio;
+      shapeData[slot * 3 + 2] = road.bend < 1 ? 0.55 : 0.12; // on a phone the road runs behind the text
+      fadeData[slot] = slab.a;
     }
   }
   // The experience cards of the long page: the same thick glass as the home cards, slots 8 to 10
@@ -353,6 +405,10 @@ export function draw() {
   gl.uniform1f(uniforms.uClock, gsap.ticker.time);
   gl.uniform3fv(uniforms.uShape, shapeData);
   gl.uniform1fv(uniforms.uAngle, angleData);
+  gl.uniform1fv(uniforms.uFade, fadeData);
+  gl.uniform4f(uniforms.uRoad, road.top, road.height, road.camera, road.on && road.visible ? 1 : 0);
+  gl.uniform4f(uniforms.uRoadEye, road.horizon, road.eye, road.focal, road.cameraX);
+  gl.uniform2f(uniforms.uRoadForm, road.half, road.bend);
   gl.uniform1f(uniforms.uRatio, ratio);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
@@ -394,7 +450,7 @@ function init() {
     ['uRes', 'uSmall', 'uTime', 'uShift', 'uC1', 'uC2', 'uC3'].forEach((name) => {
       sceneUniforms[name] = gl.getUniformLocation(sceneProgram, name);
     });
-    ['uRes', 'uScene', 'uCard', 'uShape', 'uAngle', 'uRatio', 'uFrame', 'uClock'].forEach((name) => {
+    ['uRes', 'uScene', 'uCard', 'uShape', 'uAngle', 'uRatio', 'uFrame', 'uClock', 'uFade', 'uRoad', 'uRoadEye', 'uRoadForm'].forEach((name) => {
       uniforms[name] = gl.getUniformLocation(program, name);
     });
   } catch (error) {

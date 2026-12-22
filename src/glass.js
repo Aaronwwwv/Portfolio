@@ -33,10 +33,58 @@ const smooth = (a) => (a <= SMOOTH_LO ? 0 : a >= SMOOTH_HI ? 1 : ((a - SMOOTH_LO
 
 /* 1. Lens: the displacement map of the pill, one SVG filter */
 let lensCount = 0;
-// Every glass pill of the site (menu, back buttons) gets the same lens: it bends across the rims like a glass rod,
-// the middle stays clear
+// Every glass pill of the site (menu, back and contact buttons) gets the same lens. The filter sits on a layer that is
+// MARGIN px larger than the pill on every side and clipped back to the pill: a filter only sees what is behind its own
+// box, so without that margin the rims would read past it and tear into hard dark or rainbow bands. With it, the rim
+// shows what lies just outside the pill, bent and squeezed, red and blue slightly apart, like polished glass.
+const MARGIN = 34; // px, more than the largest shift
+const BEND = 40; // px, full scale of the displacement (half of it is the largest shift)
+const SPLIT = 0.13; // how far red and blue stray from green
 function lensPill(element) {
-  lens(element, undefined, element.offsetHeight * 0.4, 1.35, 1.7, 2);
+  if (!chromium) return;
+  let layer = element.querySelector(':scope > .bend');
+  if (!layer) {
+    layer = document.createElement('span');
+    layer.className = 'bend';
+    layer.setAttribute('aria-hidden', 'true');
+    element.prepend(layer);
+  }
+  const w = element.offsetWidth;
+  const h = element.offsetHeight;
+  const W = w + 2 * MARGIN;
+  const H = h + 2 * MARGIN;
+  const map = document.createElement('canvas');
+  map.width = W;
+  map.height = H;
+  const g = map.getContext('2d');
+  const image = g.createImageData(W, H);
+  const r = h / 2;
+  const bevel = h * 0.44;
+  for (let y = 0; y < H; y += 1) {
+    for (let x = 0; x < W; x += 1) {
+      const px = x + 0.5 - MARGIN;
+      const py = y + 0.5 - MARGIN;
+      const vx = px - Math.min(Math.max(px, r), w - r);
+      const vy = py - r;
+      const l = Math.hypot(vx, vy) || 1;
+      const t = Math.min(1, Math.max(0, 1 - (r - l) / bevel));
+      const bend = t * t * (0.55 + 0.45 * t); // starts gently inside, steepest at the rim
+      const i = (y * W + x) * 4;
+      image.data[i] = 127.5 + (vx / l) * bend * 127.5;
+      image.data[i + 1] = 127.5 + (vy / l) * bend * 127.5;
+      image.data[i + 2] = 128;
+      image.data[i + 3] = 255;
+    }
+  }
+  g.putImageData(image, 0, 0);
+  lensCount += 1;
+  const id = `lens${lensCount}`;
+  const only = (n) => [0, 1, 2].map((row) => [0, 1, 2, 3, 4].map((column) => (row === n && column === n ? 1 : 0)).join(' ')).join(' ') + ' 0 0 0 1 0';
+  const channel = (n, scale) => `<feDisplacementMap in="SourceGraphic" in2="m" scale="${scale}" xChannelSelector="R" yChannelSelector="G" result="d${n}"/><feColorMatrix in="d${n}" values="${only(n)}" result="c${n}"/>`;
+  defs.insertAdjacentHTML('beforeend', `<filter id="${id}" x="0" y="0" width="${W}" height="${H}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${map.toDataURL()}" x="0" y="0" width="${W}" height="${H}" result="m" preserveAspectRatio="none"/>${channel(0, BEND * (1 - SPLIT))}${channel(1, BEND)}${channel(2, BEND * (1 + SPLIT))}<feComposite in="c0" in2="c1" operator="arithmetic" k2="1" k3="1" result="rg"/><feComposite in="rg" in2="c2" operator="arithmetic" k2="1" k3="1"/></filter>`);
+  layer.style.inset = `${-MARGIN}px`;
+  layer.style.clipPath = `inset(${MARGIN}px round ${r}px)`;
+  layer.style.backdropFilter = `url(#${id})`;
 }
 
 function lens(element, cornerRadius, edgeWidth = 22, strength = 1, falloff = 2.2, spread = 1) {

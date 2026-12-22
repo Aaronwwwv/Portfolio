@@ -25,7 +25,7 @@ function pageTop(element) {
 }
 
 if (!reducedMotion) {
-  const items = [...document.querySelectorAll(BLOCKS)].map((element) => ({ element, top: 0, height: 0, shown: false, key: '' }));
+  const items = [...document.querySelectorAll(BLOCKS)].filter((element) => !element.closest('.road.on')).map((element) => ({ element, top: 0, height: 0, shown: false, key: '' }));
   const lede = document.querySelector('.hero .lede');
   const roll = document.querySelector('.hero .roll');
   const fan = document.querySelector('.fan');
