@@ -60,6 +60,9 @@ function detailOf(route) {
   return page?.classList.contains('detail-page') ? page : null;
 }
 
+// Where the menu lands: a little above the section, so its title stands clear of the top edge
+const landing = (view) => Math.max(0, document.getElementById(view).offsetTop - 44);
+
 // Where the long page was left for a detail page: Retour brings it back to that very spot
 let left = null; // { view, y }
 
@@ -79,7 +82,7 @@ function apply(route) {
   themeColor.content = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
   const back = !detail && left?.view === route.view ? left.y : null;
   if (!detail) left = null;
-  const aim = () => (detail ? 0 : back ?? (route.view === HOME ? 0 : document.getElementById(route.view).offsetTop));
+  const aim = () => (detail ? 0 : back ?? (route.view === HOME ? 0 : landing(route.view)));
   const top = aim();
   lenis.resize(); // the page just grew or shrank: Lenis would clamp to the old length
   lenis.scrollTo(top, { immediate: true, force: true });
@@ -121,7 +124,7 @@ document.addEventListener('click', (event) => {
   event.preventDefault();
   history.replaceState(null, '', `#${view}`);
   current = { view };
-  const top = view === HOME ? 0 : document.getElementById(view).offsetTop;
+  const top = view === HOME ? 0 : landing(view);
   lenis.scrollTo(top, { duration: reducedMotion.matches ? 0 : 1.2, immediate: reducedMotion.matches, force: true });
 }, true);
 
@@ -142,7 +145,7 @@ function navigate(route) {
   const previous = current;
   current = route;
   if (!previous.detail && !route.detail) {
-    const top = route.view === HOME ? 0 : document.getElementById(route.view).offsetTop;
+    const top = route.view === HOME ? 0 : landing(route.view);
     lenis.scrollTo(top, { duration: reducedMotion.matches ? 0 : 1.2, immediate: reducedMotion.matches, force: true });
     return;
   }

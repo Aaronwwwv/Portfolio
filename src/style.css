@@ -564,7 +564,6 @@ html.gl-on.one-page:not([data-theme]) .exp-link .exp-title, html.gl-on.one-page:
 .road-avatar { display: none; }
 .road.on { height: 340svh; margin-inline: calc(50% - 50vw); }
 .road.on .road-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
-.road.on .section-head { position: absolute; left: var(--gutter); top: 12svh; z-index: 20; }
 html.one-page #parcours-liste .road.on .entry { position: absolute; left: 0; top: 0; margin: 0; width: min(440px, 80vw); max-width: none; padding: 26px 30px 28px; border-radius: 24px; transform-origin: 50% 100%; visibility: hidden; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.75), 0 0 3px rgba(0, 0, 0, 0.5); will-change: transform, opacity; }
 html.one-page #parcours-liste .road.on .entry ul, html.one-page #parcours-liste .road.on .entry .meta { color: var(--ink); }
 html:not(.gl-on) .road.on .entry { background: color-mix(in srgb, var(--sheet) 82%, transparent); }
@@ -585,7 +584,6 @@ html:not(.gl-on) .road.on .entry { background: color-mix(in srgb, var(--sheet) 8
 html.rv-on:not(.is-intro) .fan-card .avatar { animation: drop 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) 1.4s both; }
 @keyframes drop { from { translate: 0 -60px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
 @media (max-width: 520px) { .fan-title { font-size: 14px; letter-spacing: -0.03em; } }
-.road.on .section-head { top: max(132px, 15svh); }
 
 /* The bending layer of a glass pill (glass.js) reaches past the pill, so the pill must not clip it */
 .bend { position: absolute; z-index: 0; pointer-events: none; }
@@ -682,3 +680,39 @@ html[data-theme]:not([data-theme="cointegration"]) .gmenu { left: 50%; }
 /* Layers with nothing to show are taken out of the page, and the breathing avatar moves as one picture (no live shadow) */
 html:not([data-theme]) #theme-canvas { visibility: hidden; }
 .reach .standing { will-change: transform; }
+
+/* ---------- Section names in a frosted band across the screen, its edges melting into the page ---------- */
+.strip { position: relative; align-items: center; flex-wrap: nowrap; min-height: 92px; margin-inline: calc(50% - 50vw); padding-inline: var(--gutter); isolation: isolate; }
+.strip::before { content: ""; position: absolute; inset: -14px 0; z-index: -1; background: linear-gradient(color-mix(in srgb, var(--paper) 58%, transparent), color-mix(in srgb, var(--paper) 44%, transparent)); -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 74%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 74%, transparent); }
+.strip h2 { font-size: clamp(26px, 1rem + 1.7vw, 46px); letter-spacing: -0.03em; white-space: nowrap; }
+.road.on .strip { position: absolute; left: 0; right: 0; top: 0; margin: 0; z-index: 20; }
+.road.on .strip::before { inset: 0 0 -26px; -webkit-mask-image: linear-gradient(#000 66%, transparent); mask-image: linear-gradient(#000 66%, transparent); }
+.stops { display: none; }
+.road.on .stops { display: flex; gap: clamp(2px, 1.4vw, 22px); }
+.stops button { min-height: 44px; padding: 0 clamp(6px, 0.8vw, 14px); border: 0; background: none; cursor: pointer; font: 500 clamp(13px, 0.72rem + 0.35vw, 18px)/1 var(--body); color: var(--ink); opacity: 0.72; white-space: nowrap; transition: opacity 0.3s ease, color 0.3s ease; }
+.stops button[aria-current] { color: var(--accent-text); opacity: 1; font-weight: 700; }
+.stops button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: -2px; border-radius: 12px; }
+@media (hover: hover) and (pointer: fine) { .stops button:hover { opacity: 1; } }
+@media (max-width: 760px) { .strip { min-height: 76px; } .strip h2 { font-size: clamp(20px, 6.2vw, 26px); } }
+
+.topfade { height: 60px; transition: opacity 0.3s ease; }
+html.road-in .topfade { opacity: 0 !important; } /* ambience.js writes its opacity inline */
+.nb { white-space: nowrap; }
+/* The jobs go down like a staircase, clear of the sun on the right */
+@media (min-width: 900px) {
+  .exp-stairs { grid-template-columns: minmax(0, 1fr); }
+  .exp-step, .exp-step:nth-child(2) { grid-column: 1; max-width: 62%; }
+  .exp-step:nth-child(2) { margin-left: 15%; }
+  .exp-step:nth-child(3) { margin-left: 30%; max-width: none; }
+}
+html[data-sky="sunset"]:not([data-theme]) .exp-date { color: #EADFC4; }
+@media (max-width: 520px) { .exp-step:nth-child(2) { margin-left: 6%; } .exp-step:nth-child(3) { margin-left: 12%; } }
+.exp-link .exp-date { color: #EADFC4; }
+/* Fan cards sized from one width, so a name always fits its card and never slides under the next one */
+@media (min-width: 761px) {
+  .fan { --cw: clamp(160px, min(19vw, 27svh), 268px); --gap: calc(var(--cw) * 1.03); }
+  .fan-card { width: var(--cw); padding: calc(var(--cw) * 0.08); }
+  .fan-title { font-size: calc(var(--cw) * 0.124); }
+}
+html .fan-fact { color: #EADFC4; opacity: 1; }
+html:not([data-sky="sunset"]) .hero .roll { color: #DFC288; }

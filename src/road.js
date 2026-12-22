@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { shift } from './frame.js';
+import { lenis } from './scroll.js';
 
 // Education as a road. The section holds the screen while the scroll drives a camera along a winding road: each degree
 // is a slab standing on the roadside, small and out of focus in the distance, sharp and full size when the camera
@@ -30,6 +31,14 @@ if (root && !reducedMotion) {
   const avatar = root.querySelector('.road-avatar');
   const stops = [...root.querySelectorAll('.entry'), avatar].map((element, index) => ({ element, index, w: 0, h: 0, side: 0 }));
   const last = stops.length - 1;
+  // The band over the road names the three stops: it shows which one is in reach and takes the camera to the others
+  const names = [...root.querySelectorAll('.stops button')];
+  let reached = -1;
+  names.forEach((name, index) => name.addEventListener('click', () => {
+    const travel = root.offsetHeight - stage.clientHeight;
+    lenis.scrollTo(root.getBoundingClientRect().top + window.scrollY + ((index - START) / (last - START)) * travel, { duration: 1.4 });
+  }));
+  let held = false;
   let screenW = 0;
   let screenH = 0;
   let lastTop = NaN;
@@ -55,6 +64,9 @@ if (root && !reducedMotion) {
   const update = () => {
     const box = root.getBoundingClientRect();
     road.visible = box.width > 0 && box.bottom > 0 && box.top < window.innerHeight;
+    // While the band is at the top of the screen it replaces the fade that softens the text leaving there
+    const pinned = road.visible && box.top < 60 && box.bottom > 90;
+    if (pinned !== held) { held = pinned; document.documentElement.classList.toggle('road-in', pinned); }
     if (!road.visible) return;
     if (!dirty && Math.abs(box.top - lastTop) < 0.3 && Math.abs(shift.x - lastShift) < 0.001) return;
     if (stage.clientHeight !== screenH || stage.clientWidth !== screenW) measure();
@@ -65,6 +77,11 @@ if (root && !reducedMotion) {
     const travel = Math.max(1, box.height - screenH);
     const progress = Math.min(1, Math.max(0, -box.top / travel));
     const t = START + progress * (last - START);
+    const now = Math.min(names.length - 1, Math.max(0, Math.round(t)));
+    if (now !== reached) {
+      reached = now;
+      names.forEach((name, index) => { if (index === now) name.setAttribute('aria-current', 'step'); else name.removeAttribute('aria-current'); });
+    }
     const whole = Math.floor(t);
     const part = t - whole;
     road.camera = (whole + part - (DWELL * Math.sin(part * Math.PI * 2)) / (Math.PI * 2)) * GAP;
