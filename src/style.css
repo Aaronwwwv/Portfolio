@@ -508,7 +508,7 @@ html.rv-on:not(.is-intro) .hero .lede .w { animation: word-rise 0.9s cubic-bezie
 .reach { display: grid; justify-items: center; align-content: center; gap: 18px; padding-bottom: 12svh; }
 .reach-row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
 .pill { position: relative; isolation: isolate; overflow: hidden; display: inline-grid; place-items: center; min-height: 54px; padding: 0 28px; border-radius: 999px; color: var(--ink); text-decoration: none; font: 500 17px/1 var(--body); text-shadow: 0 0 8px var(--paper), 0 0 3px var(--paper); }
-.pill.big { min-height: 72px; padding: 0 36px; font-size: clamp(17px, 0.9rem + 1vw, 28px); font-weight: 600; letter-spacing: -0.01em; }
+.pill.big { min-height: 72px; min-width: min(90vw, 22ch); padding: 0 36px; font-size: clamp(17px, 0.9rem + 1vw, 28px); font-weight: 600; letter-spacing: -0.01em; }
 .pill > span { position: relative; z-index: 3; transition: color 0.25s ease; }
 .pill canvas.liquid { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; border-radius: inherit; }
 .pill.filled > span { color: var(--glass-on); text-shadow: none; }

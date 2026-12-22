@@ -99,3 +99,18 @@ function setup(button) {
 }
 
 document.querySelectorAll('.detail-page .back, .pill').forEach(setup);
+
+// The e-mail pill also copies the address, since many visitors have no mail app set up: the label says so for a moment
+const mail = document.querySelector('.pill[href^="mailto:"]');
+if (mail) {
+  const label = mail.querySelector('span');
+  const address = label.textContent;
+  let restore = 0;
+  mail.addEventListener('click', () => {
+    navigator.clipboard?.writeText(address).then(() => {
+      label.textContent = 'Adresse copiée';
+      window.clearTimeout(restore);
+      restore = window.setTimeout(() => { label.textContent = address; }, 1800);
+    }).catch(() => {});
+  });
+}
