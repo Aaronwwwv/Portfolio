@@ -314,6 +314,7 @@ let smallH = 2;
 let canvas = null;
 let uniforms = {};
 let ratio = 1;
+let quality = 1; // lowered by watch() on slow devices
 let lastFrame = -1;
 let lastTime = 0;
 let colours = [[0.79, 0.66, 0.42], [0.48, 0.36, 1], [0.21, 0.78, 0.75]];
@@ -343,7 +344,7 @@ function readColours() {
 
 function resize() {
   if (!canvas) return;
-  const scale = finePointer ? 0.8 : 0.75;
+  const scale = (finePointer ? 0.8 : 0.75) * quality;
   ratio = Math.min(window.devicePixelRatio || 1, 2) * scale;
   canvas.width = Math.max(2, Math.round(window.innerWidth * ratio));
   canvas.height = Math.max(2, Math.round(window.innerHeight * ratio));
@@ -507,9 +508,32 @@ export function draw() {
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 
-function tick(time) {
+// A device that cannot keep up gets a slightly coarser glass instead of a jerky scroll: when images take more than 26 ms
+// on average for about a second, the canvas is drawn at a lower resolution, in two steps at most. It never goes back up,
+// so the picture does not flicker between two sizes.
+const STEPS = [1, 0.8, 0.64];
+const SLOW = 26; // ms
+let step = 0;
+let average = 16;
+let slowFrames = 0;
+
+function watch(deltaTime) {
+  if (step === STEPS.length - 1 || deltaTime > 250) return; // a long gap is a hidden tab, not a slow device
+  average += (deltaTime - average) * 0.08;
+  slowFrames = average > SLOW ? slowFrames + 1 : 0;
+  if (slowFrames < 40) return;
+  step += 1;
+  quality = STEPS[step];
+  average = 16;
+  slowFrames = 0;
+  resize();
+}
+
+function tick(time, deltaTime) {
+  if (visible()) watch(deltaTime);
   draw();
 }
+
 
 function init() {
   if (!frame) return;
