@@ -541,3 +541,12 @@ html.rv-on:not(.is-intro) .hero .lede .w { animation: word-rise 0.9s cubic-bezie
 
 /* Depth of field (depth.js): the blocks it moves are composited on their own */
 html.depth-on .entry, html.depth-on .exp-step, html.depth-on .small, html.depth-on .detail .card { will-change: transform, opacity; }
+
+/* ---------- Parcours on the long page: two columns, one line of detail per degree ---------- */
+@media (min-width: 980px) {
+  html.one-page #parcours-liste { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 72px; align-items: start; }
+}
+html.one-page #parcours-liste .entry ul { list-style: none; padding: 0; margin: 6px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+html.one-page #parcours-liste .entry ul li { margin: 0; }
+html.one-page #parcours-liste .entry ul li:not(:first-child) { display: none; }
+html.one-page #parcours-liste .entry { padding-block: 14px; }
