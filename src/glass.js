@@ -44,7 +44,7 @@ function lensPill(element) {
   if (!chromium) return;
   let layer = element.querySelector(':scope > .bend');
   if (!layer) {
-    layer = document.createElement('span');
+    layer = document.createElement('i'); // not a span: the labels are spans, styled and moved as such
     layer.className = 'bend';
     layer.setAttribute('aria-hidden', 'true');
     element.prepend(layer);
@@ -206,7 +206,7 @@ function buildLens() {
   lensCount = 0;
   // The pill bends across its whole height, like a glass rod: what passes under it is pulled toward the rims
   lensPill(menu);
-  document.querySelectorAll('.pill').forEach((pill) => { if (pill.offsetWidth) lensPill(pill); });
+  document.querySelectorAll('.pill, .detail-page .back').forEach((pill) => { if (pill.offsetWidth) lensPill(pill); });
   if (!document.documentElement.classList.contains('gl-on')) document.querySelectorAll('.fan-card').forEach((card) => lens(card, 26, 58, -2.4, 1.35));
 }
 
@@ -380,7 +380,6 @@ window.addEventListener('section:change', () => {
   // Rebuild the lenses for what this page shows: the menu, the home cards, and the back button of a detail page
   if (chromium) requestAnimationFrame(() => {
     buildLens();
-    document.querySelectorAll('.detail-page .back').forEach((button) => { if (button.offsetWidth) lensPill(button); });
   });
   readFill();
   setActive(currentIndex());

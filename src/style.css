@@ -570,9 +570,6 @@ html.one-page #parcours-liste .road.on .entry ul, html.one-page #parcours-liste 
 html:not(.gl-on) .road.on .entry { background: color-mix(in srgb, var(--sheet) 82%, transparent); }
 .road.on .road-avatar { display: block; position: absolute; left: 0; top: 0; width: min(330px, 62vw); transform-origin: 50% 100%; visibility: hidden; will-change: transform, opacity; }
 .road.on .road-avatar::before { content: ""; position: absolute; left: 2%; right: 2%; bottom: -3%; height: 22%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.75), transparent); }
-.road-avatar img { position: relative; display: block; width: 100%; height: auto; }
-.road-avatar img.awake { position: absolute; inset: 0; opacity: 0; transition: opacity 0.18s ease; }
-.road-avatar.is-awake img.awake { opacity: 1; }
 
 /* ---------- The avatar seated on the top edge of the middle card ----------
    His seat is 85 % of the way down the drawing. The drawing is --aw wide (share of the card) and 535/420 as tall, and a
@@ -593,3 +590,48 @@ html.rv-on:not(.is-intro) .fan-card .avatar { animation: drop 0.8s cubic-bezier(
 /* The bending layer of a glass pill (glass.js) reaches past the pill, so the pill must not clip it */
 .bend { position: absolute; z-index: 0; pointer-events: none; }
 html .gmenu, html button.back, html .pill { overflow: visible; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---------- Eyes that follow the pointer (gaze.js) ---------- */
+.road-avatar > img { position: relative; display: block; width: 100%; height: auto; }
+.eyes { position: absolute; inset: 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.eyes-assis { -webkit-mask-image: url('./assets/avatar/assis-yeux.webp'); mask-image: url('./assets/avatar/assis-yeux.webp'); }
+.eyes-allonge { -webkit-mask-image: url('./assets/avatar/allonge-yeux.webp'); mask-image: url('./assets/avatar/allonge-yeux.webp'); }
+.eyes img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; will-change: transform; }
+.avatar-body .eyes { transition: opacity 0.12s ease; }
+.avatar.is-grinning .eyes { opacity: 0; }
+
+/* ---------- Degrees: photo slabs that open, and their pages with a shrinking photo ---------- */
+.entry-photo { display: none; }
+.road.on .entry-photo { display: block; width: 100%; height: clamp(120px, 20svh, 190px); object-fit: cover; border-radius: 14px; margin-bottom: 8px; transition: filter 0.4s ease; filter: brightness(0.86); }
+.entry-link { color: inherit; text-decoration: none; }
+.road.on .entry-link::after { content: ""; position: absolute; inset: 0; border-radius: 24px; }
+.road.on .entry-link:focus-visible { outline: none; }
+.road.on .entry-link:focus-visible::after { outline: 2px solid var(--accent-text); outline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) { .entry-link:hover { color: var(--accent-text); } .road.on .entry:hover .entry-photo { filter: brightness(1.08); } }
+.has-hero:not([hidden]) { position: relative; display: grid; }
+.photo-hero { position: relative; z-index: 0; margin: calc(var(--page-top) * -1) calc(50% - 50vw) 0; height: 78svh; overflow: hidden; background: var(--sheet); }
+.photo-hero img { width: 100%; height: 100%; object-fit: cover; display: block; will-change: transform; }
+.photo-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(4, 5, 10, 0.5), transparent 26%, transparent 38%, rgba(4, 5, 10, 0.88)); pointer-events: none; }
+.photo-hero figcaption { position: absolute; right: calc(var(--gutter) + 8px); bottom: 26px; z-index: 2; max-width: 40ch; text-align: right; }
+figcaption { font-size: 13px; line-height: 1.4; color: var(--ink); }
+figcaption a { color: inherit; opacity: 0.86; }
+.has-hero > .back { grid-area: 1 / 1; align-self: start; justify-self: start; z-index: 3; margin-top: calc(40px - var(--page-top)); }
+.has-hero > .photo-hero { grid-area: 1 / 1; }
+.has-hero > .hero-title { grid-area: 1 / 1; align-self: end; z-index: 2; padding-bottom: 30px; max-width: min(60%, 760px); }
+.hero-title h2 { font-size: clamp(30px, 1.2rem + 2.6vw, 58px); line-height: 1.05; letter-spacing: -0.03em; }
+.hero-title .meta { margin-top: 12px; color: var(--ink); }
+.has-hero > .detail { margin-top: 44px; }
+.no-photo img { visibility: hidden; }
+.detail .card.photo { padding: 0; overflow: hidden; margin-block: 0; }
+.detail .card.photo img { display: block; width: 100%; height: clamp(240px, 46svh, 460px); object-fit: cover; }
+.detail .card.photo.tall img { height: clamp(320px, 66svh, 640px); }
+.detail .card.photo figcaption { padding: 14px 20px 16px; }
+@media (max-width: 760px) { .has-hero > .hero-title { max-width: 100%; padding-bottom: 74px; } .photo-hero figcaption { left: var(--gutter); right: var(--gutter); bottom: 18px; text-align: left; max-width: none; } }
+
+/* A banner made to be seen whole: as tall as its width asks, melting into the page at its foot */
+.photo-hero.wide { height: max(54svh, 33.4vw); background: none; -webkit-mask-image: linear-gradient(#000 74%, transparent); mask-image: linear-gradient(#000 74%, transparent); }
+.photo-hero.wide img { object-position: 21% 50%; }
+.photo-hero.wide::after { background: linear-gradient(rgba(4, 5, 10, 0.35), transparent 30%); }
+.has-hero > .photo-hero.wide ~ .detail { margin-top: 12px; }
+/* The label of a glass pill sits in its middle whatever the grid around it does */
+button.back { align-content: center; line-height: 1; }
