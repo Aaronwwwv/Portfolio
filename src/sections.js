@@ -9,19 +9,12 @@ const ROUTES = ['accueil', 'parcours', 'projets', 'contact'];
 const HOME = 'accueil';
 const FADE_OUT = 0.25; // s
 const FADE_IN = 0.35; // s
-// Page title the swarm spells for each page, by section id; "\n" is where it breaks on narrow screens.
+// Title the swarm spells in each section of the long page, by section id (detail pages carry theirs on their photo); "\n" is where it breaks on narrow screens.
 const TITLES = {
   accueil: 'AARON',
   parcours: 'PARCOURS',
   projets: 'PROJETS',
   contact: 'CONTACT',
-  'projet-rugtraak': 'RUGTRAAK',
-  'projet-sqkeys': 'SQ KEYS',
-  'projet-admp': 'ADMP',
-  'projet-cointegration': 'COINTEGRATION\nARBITRAGE',
-  'exp-mercor': 'MERCOR',
-  'exp-auxiga': 'AUXIGA',
-  'exp-tutorat': 'AARON\nTUTORAT',
 };
 // Theme of each detail page, set as data-theme on <html>; every other page keeps the default theme.
 const THEMES = {
