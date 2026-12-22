@@ -166,6 +166,14 @@ void main() {
     refracted *= (1.0 - 0.22 * x * x) * (1.0 - uShape[i].z);
     refracted += vec3(1.0, 0.98, 0.94) * lit * 0.5;
     refracted -= vec3(0.025) * away;
+    // A thin bright line just inside the rim, where real glass catches the light on its edge
+    float line = 1.0 - smoothstep(0.6 * uRatio, 2.2 * uRatio, -d);
+    refracted += vec3(1.0, 0.98, 0.95) * line * (0.1 + 0.22 * max(dot(n, light), 0.0));
+    // A soft diagonal reflection across the face: it slides with the card's position on screen, so it moves when the card does
+    vec2 face = local / max(halfSize, vec2(1.0));
+    float sweep = dot(face, normalize(vec2(1.0, 0.55))) + (c.x / uRes.x - 0.5) * 0.9;
+    float band = exp(-pow((sweep + 0.35) / 0.22, 2.0)) * 0.05 + exp(-pow((sweep + 0.05) / 0.05, 2.0)) * 0.025;
+    refracted += vec3(1.0) * band * (1.0 - x * 0.5);
     
     float edge = smoothstep(-1.2 * uRatio, 0.0, d);
     col = mix(refracted, col, edge * 0.55);
