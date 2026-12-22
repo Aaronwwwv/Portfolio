@@ -5,7 +5,7 @@ import gsap from 'gsap';
 const avatar = document.querySelector('.fan-card .avatar');
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const LEAN = 9; // deg
+const LEAN = 5; // deg
 
 if (avatar && finePointer && !reducedMotion) {
   const turn = gsap.quickTo(avatar, 'rotation', { duration: 0.9, ease: 'power3.out' });
