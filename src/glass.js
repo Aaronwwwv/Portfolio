@@ -206,7 +206,9 @@ function buildLens() {
   lensCount = 0;
   // The pill bends across its whole height, like a glass rod: what passes under it is pulled toward the rims
   lensPill(menu);
-  document.querySelectorAll('.pill, .detail-page .back').forEach((pill) => { if (pill.offsetWidth) lensPill(pill); });
+  // On touch screens the contact pills skip the lens: only the soft sky passes under them, where it cannot be seen
+  const bent = window.matchMedia('(pointer: coarse)').matches ? '.sky-btn, .detail-page .back' : '.pill, .detail-page .back';
+  document.querySelectorAll(bent).forEach((pill) => { if (pill.offsetWidth) lensPill(pill); });
   if (!document.documentElement.classList.contains('gl-on')) document.querySelectorAll('.fan-card').forEach((card) => lens(card, 26, 58, -2.4, 1.35));
 }
 

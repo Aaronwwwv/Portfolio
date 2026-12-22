@@ -144,6 +144,7 @@ uniform sampler2D uScene;
 uniform vec4 uCard[12];
 uniform vec3 uShape[12];
 uniform float uAngle[12];
+uniform int uCount; // slabs really on screen, packed first
 uniform float uRatio;
 uniform float uClock;
 uniform vec2 uFrame; // inset and corner radius of the home window, device px
@@ -196,7 +197,12 @@ void main() {
   vec3 base = scene(p);
   vec3 col = base;
   for (int i = 0; i < 12; i += 1) {
+    if (i >= uCount) break;
     vec4 card = uCard[i];
+    // Far from this slab: nothing to do (its shadow ends 60 px out, and a tilted one stays in its half diagonal)
+    vec2 gone = p - card.xy - card.zw * 0.5;
+    float reach = length(card.zw) * 0.5 + 62.0 * uRatio;
+    if (dot(gone, gone) > reach * reach) continue;
     if (uShape[i].z < -0.5) {
       // Soap bubble: a clear sphere. What is behind is barely bent in the middle and pulled hard along the rim; a thin
       // film of soap paints rainbow bands that drift with time and gather at the rim (Fresnel); two window reflections.
@@ -476,6 +482,19 @@ export function draw() {
   gl.uniform1i(uniforms.uScene, 0);
   gl.uniform2f(uniforms.uRes, canvas.width, canvas.height);
   gl.uniform2f(uniforms.uFrame, frameShape.inset * ratio, frameShape.radius * ratio);
+  // Pack the slabs in use at the front, in order, so an empty screen costs nothing per pixel
+  let count = 0;
+  for (let i = 0; i < 12; i += 1) {
+    if (cardData[i * 4 + 2] < 2 || fadeData[i] <= 0.01) continue;
+    if (count !== i) {
+      for (let k = 0; k < 4; k += 1) cardData[count * 4 + k] = cardData[i * 4 + k];
+      for (let k = 0; k < 3; k += 1) shapeData[count * 3 + k] = shapeData[i * 3 + k];
+      angleData[count] = angleData[i];
+      fadeData[count] = fadeData[i];
+    }
+    count += 1;
+  }
+  gl.uniform1i(uniforms.uCount, count);
   gl.uniform4fv(uniforms.uCard, cardData);
   gl.uniform1f(uniforms.uClock, gsap.ticker.time);
   gl.uniform3fv(uniforms.uShape, shapeData);
@@ -525,7 +544,7 @@ function init() {
     ['uRes', 'uSmall', 'uTime', 'uShift', 'uC1', 'uC2', 'uC3', 'uPair', 'uSky', 'uReveal'].forEach((name) => {
       sceneUniforms[name] = gl.getUniformLocation(sceneProgram, name);
     });
-    ['uRes', 'uScene', 'uCard', 'uShape', 'uAngle', 'uRatio', 'uFrame', 'uClock', 'uFade', 'uRoad', 'uRoadEye', 'uRoadForm'].forEach((name) => {
+    ['uRes', 'uScene', 'uCount', 'uCard', 'uShape', 'uAngle', 'uRatio', 'uFrame', 'uClock', 'uFade', 'uRoad', 'uRoadEye', 'uRoadForm'].forEach((name) => {
       uniforms[name] = gl.getUniformLocation(program, name);
     });
   } catch (error) {
