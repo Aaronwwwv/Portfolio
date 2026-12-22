@@ -2,15 +2,16 @@ import gsap from 'gsap';
 import { lenis } from './scroll.js';
 import { runWarp, finishTransition } from './warp.js';
 
-// Hash routing: "#parcours" shows one page, "#projets/rugtraak" a project detail page, "#parcours/auxiga" an experience one.
-// Pages are reached from the home menu and left with Retour, Escape or the browser history.
+// One page: home, background, projects and contact follow each other and are reached by scrolling; "#parcours" scrolls
+// to its section. A detail ("#projets/rugtraak", "#parcours/auxiga") replaces the whole page until Retour, Escape or the
+// browser history brings the long page back, scrolled to the section it came from.
 const ROUTES = ['accueil', 'parcours', 'projets', 'contact'];
 const HOME = 'accueil';
 const FADE_OUT = 0.25; // s
 const FADE_IN = 0.35; // s
 // Page title the swarm spells for each page, by section id; "\n" is where it breaks on narrow screens.
 const TITLES = {
-  accueil: 'PORTFOLIO',
+  accueil: 'AARON',
   parcours: 'PARCOURS',
   projets: 'PROJETS',
   contact: 'CONTACT',
@@ -66,26 +67,64 @@ function detailOf(route) {
   return page?.classList.contains('detail-page') ? page : null;
 }
 
-// Puts the DOM in the state of the route, at once, scrolled back to the top.
+// Puts the DOM in the state of the route, at once: a detail page alone at the top, or the long page at the section.
 function apply(route) {
   const detail = detailOf(route);
-  views.forEach((section) => { section.hidden = section.id !== route.view; });
+  views.forEach((section) => { section.hidden = detail ? section.id !== route.view : false; });
   Object.entries(DETAILS).forEach(([view, { list }]) => { list.hidden = view === route.view && detail !== null; });
   detailPages.forEach((section) => { section.hidden = section !== detail; });
-  // Retour leads home from the three menu pages; the detail pages keep their own button back to their page.
-  backHome.hidden = route.view === HOME || detail !== null;
-  // style.css sizes the title band per page from this (a two-line title needs a taller band on narrow screens).
+  backHome.hidden = true;
+  document.documentElement.classList.toggle('one-page', !detail);
   document.documentElement.dataset.page = detail ? detail.id : route.view;
   // Set before section:change, so the swarm reads the new theme's colour.
   const theme = detail && THEMES[detail.id];
   if (theme) document.documentElement.dataset.theme = theme;
   else delete document.documentElement.dataset.theme;
-  // The browser bar takes the colour of the page's paper.
   themeColor.content = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
-  lenis.scrollTo(0, { immediate: true, force: true });
-  window.dispatchEvent(new CustomEvent('section:change', { detail: { title: TITLES[detail ? detail.id : route.view] } }));
+  const top = detail || route.view === HOME ? 0 : document.getElementById(route.view).offsetTop;
+  lenis.resize(); // the page just grew or shrank: Lenis would clamp to the old length
+  lenis.scrollTo(top, { immediate: true, force: true });
+  spied = null;
+  window.dispatchEvent(new CustomEvent('section:change', { detail: detail ? { title: TITLES[detail.id] } : { onePage: true } }));
+  if (!detail && route.view !== HOME) {
+    // Some sections measure their layout on section:change: aim again once it has settled
+    requestAnimationFrame(() => {
+      lenis.resize();
+      lenis.scrollTo(document.getElementById(route.view).offsetTop, { immediate: true, force: true });
+      spy();
+    });
+  } else if (!detail) spy();
   return detail;
 }
+
+// The section being read on the long page: the last one whose top has passed 45 % of the screen height. It names the
+// active menu item and the title the swarm spells, in that section's own slot.
+let spied = null;
+function spy() {
+  if (!document.documentElement.classList.contains('one-page')) return;
+  let id = HOME;
+  views.forEach((section) => { if (section.getBoundingClientRect().top < window.innerHeight * 0.45) id = section.id; });
+  if (id === spied) return;
+  spied = id;
+  document.documentElement.dataset.page = id;
+  const anchor = document.querySelector(`#${id} > .swarm-slot`);
+  window.dispatchEvent(new CustomEvent('section:enter', { detail: { id, title: TITLES[id], anchor } }));
+}
+window.addEventListener('scroll', spy, { passive: true });
+window.addEventListener('resize', spy);
+
+// Menu, cards and any link to a section: on the long page they glide to it; from a detail page they go back first.
+document.addEventListener('click', (event) => {
+  const link = event.target.closest?.('a[href^="#"]');
+  if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey) return;
+  const view = link.getAttribute('href').slice(1);
+  if (!ROUTES.includes(view) || current.detail) return;
+  event.preventDefault();
+  history.replaceState(null, '', `#${view}`);
+  current = { view };
+  const top = view === HOME ? 0 : document.getElementById(view).offsetTop;
+  lenis.scrollTo(top, { duration: reducedMotion.matches ? 0 : 1.2, immediate: reducedMotion.matches, force: true });
+}, true);
 
 const viewportCentre = () => ({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
 
@@ -103,6 +142,11 @@ function isWarpMove(from, to) {
 function navigate(route) {
   const previous = current;
   current = route;
+  if (!previous.detail && !route.detail) {
+    const top = route.view === HOME ? 0 : document.getElementById(route.view).offsetTop;
+    lenis.scrollTo(top, { duration: reducedMotion.matches ? 0 : 1.2, immediate: reducedMotion.matches, force: true });
+    return;
+  }
   // A warp or a fade cut short ends in its end state, so the DOM always starts from a page at rest.
   finishTransition();
   timeline?.kill();
@@ -129,8 +173,8 @@ function navigate(route) {
     apply(route);
     return;
   }
-  const outgoing = [...views].find((section) => !section.hidden);
-  const incoming = document.getElementById(route.view);
+  const outgoing = document.querySelector('main');
+  const incoming = outgoing;
   timeline = gsap.timeline({ onComplete: () => { timeline = null; } })
     .to(outgoing, { opacity: 0, duration: FADE_OUT, ease: 'power2.in' })
     .add(() => {
@@ -149,7 +193,6 @@ function onKeyDown(event) {
   if (event.key !== 'Escape' || event.defaultPrevented) return;
   if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
   if (current.detail) window.location.hash = current.view;
-  else if (current.view !== HOME) window.location.hash = HOME;
 }
 
 // The warp into an experience starts from the middle of the link that was clicked (or activated from the keyboard).

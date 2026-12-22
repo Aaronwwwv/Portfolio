@@ -94,6 +94,7 @@ function buildLens() {
   lensCount = 0;
   // The pill bends across its whole height, like a glass rod: what passes under it is pulled toward the rims
   lensPill(menu);
+  document.querySelectorAll('.pill').forEach((pill) => { if (pill.offsetWidth) lensPill(pill); });
   if (!document.documentElement.classList.contains('gl-on')) document.querySelectorAll('.fan-card').forEach((card) => lens(card, 26, 58, -2.4, 1.35));
 }
 
@@ -272,6 +273,8 @@ window.addEventListener('section:change', () => {
   setActive(currentIndex());
   if (!moving) draw(); // a theme change recolours a liquid at rest
 });
+
+window.addEventListener('section:enter', () => setActive(currentIndex()));
 
 let resizeTimer = 0;
 window.addEventListener('resize', () => {

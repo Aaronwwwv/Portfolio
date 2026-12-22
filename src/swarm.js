@@ -166,12 +166,34 @@ const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matc
 // During a warp the new page's colour is taken at once and its title waits for the warp to end.
 window.addEventListener('section:change', ({ detail }) => {
   color = getComputedStyle(document.documentElement).getPropertyValue('--swarm-color').trim() || COLOR;
+  // The long page: titles come with section:enter, each in its own slot, and stay there
+  if (detail.onePage) {
+    if (!pinned) pinned = 'band';
+    return;
+  }
+  pinned = null;
   if (detail.title === lastTitle) return;
   lastTitle = detail.title;
   if (!canvas) return;
   if (warp.tween) warp.pendingTitle = lastTitle;
   else if (initialised && !introActive && lastTitle) playTitleCard(lastTitle);
   else setSwarmTitle(lastTitle);
+});
+
+// On the long page, each section has a slot at its top: as the section comes in, the swarm leaves the last title and
+// spells this one in the slot, in page coordinates, so it scrolls with the text and never sits on it. It stays formed.
+let pinned = null; // null on a detail page; 'band' for the home section; else the slot element
+let enterTimer = 0;
+window.addEventListener('section:enter', ({ detail }) => {
+  pinned = detail.anchor || 'band';
+  lastTitle = detail.title;
+  if (!canvas) return;
+  window.clearTimeout(enterTimer);
+  // A fast scroll across several sections only spells the one it stops on
+  enterTimer = window.setTimeout(() => {
+    if (warp.tween) warp.pendingTitle = lastTitle;
+    else if (!introActive) setSwarmTitle(lastTitle);
+  }, 140);
 });
 
 const titleFont = (size) => `${TITLE_WEIGHT} ${size}px ${fontFamily}`;
@@ -192,6 +214,11 @@ function readLayout() {
 }
 
 function zoneBox(zone) {
+  if (zone === 'anchor' && pinned && pinned !== 'band') {
+    const box = zoneBox('band');
+    const slot = pinned.getBoundingClientRect();
+    return { x: box.x, y: slot.top + window.scrollY + (slot.height - box.height) / 2, width: box.width, height: box.height };
+  }
   if (zone === 'center') {
     const boxWidth = width * INTRO_WIDTH;
     const boxHeight = height * INTRO_HEIGHT;
@@ -480,6 +507,10 @@ function addDisperse(tl, start) {
 
 export async function setSwarmTitle(text, { zone = 'band', hold = TITLE_HOLD_MS, timing = TITLE_TIMING } = {}) {
   const request = ++requests;
+  if (zone === 'band' && pinned) {
+    zone = pinned === 'band' ? 'band' : 'anchor';
+    hold = Infinity;
+  }
   await loadTitleFont();
   if (request !== requests || !canvas) return;
   if (warp.tween) {
@@ -498,7 +529,8 @@ export async function setSwarmTitle(text, { zone = 'band', hold = TITLE_HOLD_MS,
     at = addForm(tl, at, points, timing) + hold / 1000;
   }
   // On an absorbing theme the held title flies into the blob instead of settling into the background.
-  if (points.length && ABSORB_THEMES.includes(document.documentElement.dataset.theme)) tl.call(beginAbsorb, null, at);
+  if (hold === Infinity) { /* the long page keeps its title formed */ }
+  else if (points.length && ABSORB_THEMES.includes(document.documentElement.dataset.theme)) tl.call(beginAbsorb, null, at);
   else addDisperse(tl, at);
   timeline = tl;
 }
@@ -724,7 +756,7 @@ function tick(time, deltaTime) {
   const swayPhase = tornadoClock * 0.35 + 1.3 * Math.sin(tornadoClock * 0.17);
   const follow = 1 - (1 - TORNADO_FOLLOW) ** frames;
   // A title held in the band scrolls with the page instead of sitting under the content
-  const held = (state === 'formed' || state === 'forming') && shown && shown.zone === 'band';
+  const held = (state === 'formed' || state === 'forming') && shown && (shown.zone === 'band' || shown.zone === 'anchor');
   const scrollY = window.scrollY;
   const scrollOffset = held ? -scrollY : 0;
 

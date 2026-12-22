@@ -229,7 +229,8 @@ export function draw() {
   cardData.fill(0);
   shapeData.fill(0);
   angleData.fill(0);
-  if (root.dataset.page === 'accueil') {
+  const inView = (element) => { if (!element || !element.offsetWidth) return false; const r = element.getBoundingClientRect(); return r.bottom > -80 && r.top < window.innerHeight + 80; };
+  if (inView(document.querySelector('.fan'))) {
     for (let i = 0; i < cards.length && i < 3; i += 1) {
       // A tilted card: its bounding box gives the centre, its layout size the slab, its matrix the angle
       const card = cards[i];
@@ -247,7 +248,7 @@ export function draw() {
       shapeData[i * 3 + 2] = 0;
     }
   }
-  if (root.dataset.page === 'projets') {
+  if (inView(document.getElementById('bubble-stage'))) {
     // The project bubbles: glass spheres, curved almost to the middle, slots 4 to 7
     for (let i = 0; i < bubbleDiscs.count; i += 1) {
       const x = bubbleDiscs.data[i * 4];
