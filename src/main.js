@@ -18,5 +18,6 @@ import './chart.js';
 import './fan.js';
 import './frame.js';
 import './back.js';
+import './avatar.js';
 
 initSwarm();

@@ -60,7 +60,9 @@ function setup(button) {
   button.addEventListener('click', (event) => {
     if (busy) return;
     busy = true;
-    const target = button.closest('main > section').id;
+    // A contact pill lets its link open at once (a new tab must open inside the click) and fills as it goes
+    const isBack = button.matches('.back');
+    const target = isBack ? button.closest('main > section').id : null;
     const box = button.getBoundingClientRect();
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     const width = box.width;
@@ -73,8 +75,8 @@ function setup(button) {
     const originY = fromPointer ? event.clientY - box.top : height / 2;
     const colour = fillColour();
     const go = () => {
-      window.dispatchEvent(new CustomEvent('back:go', { detail: target }));
-      window.setTimeout(reset, 400);
+      if (isBack) window.dispatchEvent(new CustomEvent('back:go', { detail: target }));
+      window.setTimeout(reset, isBack ? 400 : 1100);
     };
     if (reducedMotion) {
       paint(1, originX, originY, width, height, ratio, colour, 0);
@@ -96,4 +98,4 @@ function setup(button) {
   });
 }
 
-document.querySelectorAll('.detail-page .back').forEach(setup);
+document.querySelectorAll('.detail-page .back, .pill').forEach(setup);

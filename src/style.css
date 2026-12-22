@@ -393,8 +393,8 @@ html.rv-on .exp-step.rv:nth-child(3), html.rv-on .small.rv:nth-child(3) { transi
 /* ---------- Home: a short statement and a fan of three cards, one for each page ---------- */
 .sub { margin: 0; max-width: 44ch; color: var(--muted); }
 .contact { gap: 6px 22px; }
-.fan { position: relative; margin: auto 0 84px; height: clamp(230px, 38svh, 360px); --spread: 9deg; --gap: calc(clamp(156px, 19vw, 268px) * 0.86); }
-.fan-card { position: absolute; left: 50%; bottom: 0; width: clamp(156px, 19vw, 268px); aspect-ratio: 4 / 5; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: clamp(14px, 1.4vw, 22px); border-radius: 24px; color: var(--ink); text-decoration: none; isolation: isolate; /* Clear glass: no blur, no outline. The curve comes from the lens bending what is behind the edges; the rest is a faint inner light */ background: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 0 26px rgba(255, 255, 255, 0.035), inset 0 -18px 30px -24px rgba(0, 0, 0, 0.35), 0 34px 60px -34px color-mix(in srgb, var(--accent) 26%, black); --rot: calc((var(--i) - 1) * var(--spread)); --lift: 0px; transform-origin: 50% 170%; transform: translateX(calc(-50% + (var(--i) - 1) * var(--gap))) rotate(var(--rot)) translateY(var(--lift)); z-index: var(--z, 1); transition: z-index 0s; will-change: transform; }
+.fan { position: relative; margin: auto 0 112px; height: clamp(230px, 38svh, 360px); --spread: 9deg; --gap: calc(clamp(140px, min(19vw, 27svh), 268px) * 0.86); }
+.fan-card { position: absolute; left: 50%; bottom: 0; width: clamp(140px, min(19vw, 27svh), 268px); aspect-ratio: 4 / 5; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: clamp(14px, 1.4vw, 22px); border-radius: 24px; color: var(--ink); text-decoration: none; isolation: isolate; /* Clear glass: no blur, no outline. The curve comes from the lens bending what is behind the edges; the rest is a faint inner light */ background: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 0 26px rgba(255, 255, 255, 0.035), inset 0 -18px 30px -24px rgba(0, 0, 0, 0.35), 0 34px 60px -34px color-mix(in srgb, var(--accent) 26%, black); --rot: calc((var(--i) - 1) * var(--spread)); --lift: 0px; transform-origin: 50% 170%; transform: translateX(calc(-50% + (var(--i) - 1) * var(--gap))) rotate(var(--rot)) translateY(var(--lift)); z-index: var(--z, 1); transition: z-index 0s; will-change: transform; }
 .fan-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.035) 48%, transparent 58%); mix-blend-mode: screen; }
 .fan-title { font: 700 clamp(22px, 1.1rem + 0.9vw, 34px)/1.1 var(--display); letter-spacing: -0.022em; }
 .fan-fact { font-size: clamp(13px, 0.7rem + 0.2vw, 16px); line-height: 1.35; color: var(--ink); opacity: 0.82; }
@@ -421,7 +421,6 @@ html:not([data-theme]) .orb { display: none; }
 /* Iridescent edge on the glass cards: a thin ring whose colours turn with the pointer */
 .fan-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; background: conic-gradient(from var(--hue, 40deg), var(--blob-1), var(--blob-2), var(--blob-3), var(--blob-1)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0.07; }
 /* The home page keeps a little more length so the window has room to shrink */
-html[data-page="accueil"] .wrap { padding-bottom: calc(var(--page-bottom) + 30svh); }
 
 /* ---------- Soft panels: faint edges, translucent, no hard outline anywhere ---------- */
 html .detail .card, html .exp-link, html[data-theme] .detail-page .card {
@@ -470,12 +469,12 @@ html.gl-on #frame b { display: none; }
 /* ---------- One glass for every pill (menu, back buttons), on every page and theme ----------
    Clear: only a light tint for the labels. The lens (glass.js) bends what passes under the rims; the rim catches light
    from the top left, the opposite rim is faintly lit, and a soft shadow lifts the pill off the page. */
-html .gmenu, html button.back {
+html .gmenu, html button.back, html .pill {
   background: color-mix(in srgb, var(--paper) 26%, transparent);
   box-shadow: inset 1.5px 1.5px 1px -0.5px rgba(255, 255, 255, 0.42), inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.13), inset 0 0 16px rgba(255, 255, 255, 0.045), 0 16px 34px -14px rgba(0, 0, 0, 0.65);
   border: 0;
 }
-html .gmenu::after, html button.back::after { display: none; }
+html .gmenu::after, html button.back::after, html .pill::after { display: none; }
 html button.back { font: 500 15px/1 var(--body); padding: 0 18px; text-shadow: 0 0 8px var(--paper), 0 0 3px var(--paper); }
 
 /* ---------- Projects: the bubbles stay pinned while a frosted band slides up over them ----------
@@ -483,3 +482,39 @@ html button.back { font: 500 15px/1 var(--body); padding: 0 18px; text-shadow: 0
 #projets-liste .pinned { position: sticky; top: 0; z-index: 0; }
 #projets-liste .veil { position: relative; z-index: 2; margin-inline: calc(var(--gutter, 20px) * -1); padding: 40px var(--gutter, 20px) 56px; border-radius: 32px 32px 0 0; background: linear-gradient(color-mix(in srgb, var(--paper) 52%, transparent), color-mix(in srgb, var(--paper) 72%, transparent)); -webkit-backdrop-filter: blur(26px) saturate(1.25); backdrop-filter: blur(26px) saturate(1.25); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 -30px 60px -30px rgba(0, 0, 0, 0.6); }
 #projets-liste .veil .small { padding-block: 16px; }
+
+/* ---------- The long page ---------- */
+.swarm-slot { display: none; }
+html.one-page .swarm-slot { display: block; height: 128px; }
+@media (max-width: 760px) { html.one-page .swarm-slot { height: 112px; } }
+html.one-page main > section { scroll-margin-top: 0; }
+html.one-page #accueil { min-height: calc(100svh - var(--page-top)); }
+
+/* ---------- Home: a short line that writes itself, a word that rolls, the fan, the avatar ---------- */
+.hero .lede { font: 700 clamp(30px, 1.2rem + 3.2vw, 64px)/1.05 var(--display); letter-spacing: -0.03em; max-width: 16ch; margin: 0; }
+.hero .lede .w { display: inline-block; }
+html.rv-on:not(.is-intro) .hero .lede .w { animation: word-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(0.15s + var(--k) * 70ms); }
+@keyframes word-rise { from { opacity: 0; transform: translateY(0.5em); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+.roll { margin: 14px 0 0; height: 1.4em; overflow: hidden; font: 500 clamp(17px, 0.9rem + 0.6vw, 24px)/1.4 var(--body); color: var(--accent-text); }
+.roll-track { display: flex; flex-direction: column; animation: roll 10s cubic-bezier(0.7, 0, 0.3, 1) infinite; }
+.roll-track > span { height: 1.4em; }
+@keyframes roll { 0%, 20% { transform: translateY(0); } 25%, 45% { transform: translateY(-1.4em); } 50%, 70% { transform: translateY(-2.8em); } 75%, 95% { transform: translateY(-4.2em); } 100% { transform: translateY(-5.6em); } }
+@media (prefers-reduced-motion: reduce) { .roll-track { animation: none; } }
+.fan-card .avatar { position: absolute; left: 64%; bottom: calc(100% - 2px); width: 54%; height: auto; transform-origin: 50% 100%; translate: -50% 0; pointer-events: none; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45)); z-index: -1; }
+
+/* ---------- Contact: one large glass pill for the e-mail, two below ---------- */
+#contact { min-height: calc(100svh - var(--page-bottom)); display: grid; grid-template-rows: auto 1fr; }
+.reach { display: grid; justify-items: center; align-content: center; gap: 18px; padding-bottom: 12svh; }
+.reach-row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.pill { position: relative; isolation: isolate; overflow: hidden; display: inline-grid; place-items: center; min-height: 54px; padding: 0 28px; border-radius: 999px; color: var(--ink); text-decoration: none; font: 500 17px/1 var(--body); text-shadow: 0 0 8px var(--paper), 0 0 3px var(--paper); }
+.pill.big { min-height: 72px; padding: 0 36px; font-size: clamp(17px, 0.9rem + 1vw, 28px); font-weight: 600; letter-spacing: -0.01em; }
+.pill > span { position: relative; z-index: 3; transition: color 0.25s ease; }
+.pill canvas.liquid { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; border-radius: inherit; }
+.pill.filled > span { color: var(--glass-on); text-shadow: none; }
+.pill:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .pill:hover > span { color: var(--accent-text); } .pill.filled:hover > span { color: var(--glass-on); } }
+@media (max-width: 420px) { .pill.big { font-size: 16px; padding: 0 22px; } }
+#projets-liste .veil { border-radius: 32px; }
+
+@media (min-width: 761px) { .fan-card { aspect-ratio: 5 / 5.4; } }
+@media (max-width: 760px) { .fan-card .avatar { width: 66%; left: 58%; } }
