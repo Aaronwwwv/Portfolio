@@ -70,7 +70,7 @@ vec3 auroras(vec2 p) {
     rays = pow(rays, 1.8) * 2.0;
     float env = 1.0 - smoothstep(0.5, 0.98, y);
     env *= 0.45 + 0.55 * fbm(vec2(fk * 4.0, y * 1.6 + t));
-    col += tint * ribbon * rays * env * 0.36;
+    col += tint * ribbon * rays * env * mix(0.24, 0.36, smoothstep(0.6, 1.2, uRes.x / uRes.y)); // dimmer on a phone, where a ribbon is as wide as the text
   }
   col += uC2 * 0.03 * fbm(q * 0.7 + t);
   return col;
@@ -92,18 +92,27 @@ vec3 sunset(vec2 p, float f) {
   float y = clamp(q.y / line, 0.0, 1.4);
   vec3 col = mix(high, middle, smoothstep(0.05, 0.62, y));
   col = mix(col, low, smoothstep(0.50, 1.0, y));
-  vec2 sun = vec2(span * 0.70, mix(0.50, 0.86, f));
-  float far = length((q - sun) * vec2(0.8, 1.0));
-  col += light * exp(-far * far * 14.0) * mix(0.42, 0.10, f);
-  col += light * (1.0 - smoothstep(0.045, 0.085, length(q - sun))) * (1.0 - smoothstep(0.35, 0.75, f)) * 0.55;
+  // The sun: in clear sky above the cards at first, it goes down with the scroll and ends half under the horizon
+  float wide = smoothstep(0.8, 1.2, span);
+  vec2 sun = vec2(span * mix(0.72, 0.80, wide), mix(mix(0.45, 0.30, wide), line + 0.01, smoothstep(0.0, 0.95, f)));
+  float size = mix(0.068, 0.094, wide) * mix(1.0, 1.25, f);
+  float far = length(q - sun);
+  col += light * exp(-far * far * 9.0) * mix(0.40, 0.16, f);
+  col += light * exp(-far * 9.0) * mix(0.30, 0.16, f);
   vec2 c = vec2(q.x * 1.15 + t, q.y * 2.7);
   vec2 bend = vec2(fbm(c * 1.1 + 3.0), fbm(c * 1.1 + vec2(7.0, 1.0) - t));
   float cloud = fbm(c * 1.05 + bend * 1.3);
   float under = fbm(c * 1.05 + bend * 1.3 + vec2(0.10, 0.34)); // the same cloud a little toward the sun
+  float disc = 1.0 - smoothstep(size * 0.90, size * 1.06, far);
   float body = smoothstep(0.36, 0.60, cloud) * smoothstep(-0.10, 0.22, q.y) * (1.0 - smoothstep(line - 0.02, line + 0.12, q.y));
   vec3 shade = mix(high * 1.35, middle * 0.62, smoothstep(0.1, 0.8, y));
   float lit = clamp((cloud - under) * 4.0 + 0.16, 0.0, 1.0);
-  col = mix(col, shade + mix(low, light, 0.35) * lit * 0.75, body * 0.88);
+  col = mix(col, shade + mix(low, light, 0.35) * lit * 0.75, body * 0.88 * (1.0 - 0.5 * exp(-far * far * 40.0)));
+  // The disc stands in front of the haze; only thin wisps cross it. Pale at its crown, deeper at its foot.
+  vec3 crown = three(vec3(1.00, 0.93, 0.66), vec3(1.00, 0.72, 0.42), vec3(1.00, 0.62, 0.66), f);
+  vec3 foot = three(vec3(1.00, 0.66, 0.22), vec3(0.98, 0.36, 0.20), vec3(0.80, 0.26, 0.52), f);
+  vec3 sunlight = mix(crown, foot, smoothstep(-size, size, q.y - sun.y));
+  col = mix(col, sunlight, disc * (1.0 - 0.38 * body * smoothstep(-0.4, 0.9, (q.y - sun.y) / size)));
   col *= mix(0.60, 1.0, smoothstep(0.05, 0.62, q.x / span)); // the side away from the sun, where the text stands, is darker
   // Under the horizon: dark land, a last glow along its edge
   float ground = smoothstep(line - 0.03, line + 0.16, q.y);
@@ -313,6 +322,7 @@ let smallW = 2;
 let smallH = 2;
 let canvas = null;
 let uniforms = {};
+const steps = document.querySelectorAll('.exp-link');
 let ratio = 1;
 let quality = 1; // lowered by watch() on slow devices
 let lastFrame = -1;
@@ -427,7 +437,6 @@ export function draw() {
     }
   }
   // The experience cards of the long page: the same thick glass as the home cards, slots 8 to 10
-  const steps = document.querySelectorAll('html.one-page .exp-link');
   for (let i = 0; i < steps.length && i < 3; i += 1) {
     const box = steps[i].getBoundingClientRect();
     if (box.bottom < -60 || box.top > window.innerHeight + 60 || box.width < 4) continue;
@@ -438,7 +447,7 @@ export function draw() {
     cardData[slot * 4 + 3] = box.height * ratio;
     shapeData[slot * 3] = 20 * ratio;
     shapeData[slot * 3 + 1] = 32 * ratio;
-    shapeData[slot * 3 + 2] = sky.to[0] === 1 ? 0.35 : 0;
+    shapeData[slot * 3 + 2] = sky.to[0] === 1 ? 0.66 : 0; // the sun can pass right behind them
   }
   if (menu) {
     // The menu pill: same glass, a thinner bevel, a little darker inside so its labels stay readable
