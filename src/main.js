@@ -23,6 +23,7 @@ import './avatar.js';
 import './gaze.js';
 import './photo.js';
 import './video.js';
+import './marquee.js';
 import './depth.js';
 import './magnet.js';
 

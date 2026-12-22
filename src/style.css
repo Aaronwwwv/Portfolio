@@ -737,3 +737,9 @@ html:not([data-sky="sunset"]) .hero .roll { color: #DFC288; }
 @media (min-width: 1000px) {
   .detail .card.registry { width: 88%; margin-inline: 6%; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); align-items: center; }
 }
+
+/* ---------- Section name running through its band (marquee.js) ---------- */
+.marquee { display: block; padding-inline: 0; min-height: 0; padding-block: 24px; }
+.marquee-track { display: flex; width: max-content; column-gap: clamp(64px, 9vw, 150px); will-change: transform; font: italic 700 clamp(26px, 1rem + 1.9vw, 48px)/1.15 var(--body); letter-spacing: 0.15em; text-transform: uppercase; white-space: nowrap; color: var(--ink); }
+.marquee-track span { margin-right: -0.15em; } /* the spacing after the last letter does not count in the gap */
+.marquee { overflow-x: clip; }
