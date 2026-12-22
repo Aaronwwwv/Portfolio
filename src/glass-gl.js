@@ -80,9 +80,9 @@ const FRAGMENT = `
 precision highp float;
 uniform vec2 uRes;
 uniform sampler2D uScene;
-uniform vec4 uCard[8];
-uniform vec3 uShape[8];
-uniform float uAngle[8];
+uniform vec4 uCard[12];
+uniform vec3 uShape[12];
+uniform float uAngle[12];
 uniform float uRatio;
 uniform float uClock;
 uniform vec2 uFrame; // inset and corner radius of the home window, device px
@@ -98,7 +98,7 @@ void main() {
   vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
   vec3 base = scene(p);
   vec3 col = base;
-  for (int i = 0; i < 8; i += 1) {
+  for (int i = 0; i < 12; i += 1) {
     vec4 card = uCard[i];
     if (uShape[i].z < -0.5) {
       // Soap bubble: a clear sphere. What is behind is barely bent in the middle and pulled hard along the rim; a thin
@@ -205,9 +205,9 @@ let ratio = 1;
 let lastFrame = -1;
 let lastTime = 0;
 let colours = [[0.79, 0.66, 0.42], [0.48, 0.36, 1], [0.21, 0.78, 0.75]];
-const cardData = new Float32Array(32);
-const shapeData = new Float32Array(24);
-const angleData = new Float32Array(8);
+const cardData = new Float32Array(48);
+const shapeData = new Float32Array(36);
+const angleData = new Float32Array(12);
 let menu = null;
 let cards = [];
 
@@ -294,6 +294,20 @@ export function draw() {
       shapeData[slot * 3 + 1] = r * ratio;
       shapeData[slot * 3 + 2] = -1; // a soap bubble, shaded apart
     }
+  }
+  // The experience cards of the long page: the same thick glass as the home cards, slots 8 to 10
+  const steps = document.querySelectorAll('html.one-page .exp-link');
+  for (let i = 0; i < steps.length && i < 3; i += 1) {
+    const box = steps[i].getBoundingClientRect();
+    if (box.bottom < -60 || box.top > window.innerHeight + 60 || box.width < 4) continue;
+    const slot = 8 + i;
+    cardData[slot * 4] = box.left * ratio;
+    cardData[slot * 4 + 1] = box.top * ratio;
+    cardData[slot * 4 + 2] = box.width * ratio;
+    cardData[slot * 4 + 3] = box.height * ratio;
+    shapeData[slot * 3] = 20 * ratio;
+    shapeData[slot * 3 + 1] = 32 * ratio;
+    shapeData[slot * 3 + 2] = 0;
   }
   if (menu) {
     // The menu pill: same glass, a thinner bevel, a little darker inside so its labels stay readable
