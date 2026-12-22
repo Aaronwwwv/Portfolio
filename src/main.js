@@ -19,5 +19,6 @@ import './fan.js';
 import './frame.js';
 import './back.js';
 import './avatar.js';
+import './depth.js';
 
 initSwarm();
