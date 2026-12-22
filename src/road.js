@@ -3,7 +3,7 @@ import { shift } from './frame.js';
 
 // Education as a road. The section holds the screen while the scroll drives a camera along a winding road: each degree
 // is a slab standing on the roadside, small and out of focus in the distance, sharp and full size when the camera
-// reaches it, then gone past the viewer. At the end the avatar lies on the road and wakes up as we arrive.
+// reaches it, then gone past the viewer. At the end the avatar lies on the road.
 // The slabs are ordinary text projected with one pinhole camera; glass-gl.js draws the road with the same camera and
 // the slabs as glass, so the glass bends the road behind it. Nothing is computed unless the scroll or the pointer moved.
 // Reduced motion: a plain list.
@@ -90,6 +90,7 @@ if (root && !reducedMotion) {
         style.visibility = 'hidden';
       } else {
         style.visibility = 'visible';
+        style.pointerEvents = ratio > 0.8 && ratio < 1.5 ? 'auto' : 'none'; // only the slab in reach can be opened
         style.opacity = alpha.toFixed(3);
         style.transform = `translate3d(${(x - w / 2).toFixed(1)}px, ${(y - h).toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
         style.zIndex = String(10 - i);
@@ -102,11 +103,12 @@ if (root && !reducedMotion) {
         slab.h = h * s;
         slab.x = x - slab.w / 2;
         slab.y = road.top + y - slab.h;
-      } else {
-        avatar.classList.toggle('is-awake', ratio < 1.16);
       }
     }
   };
+
+  // A photo that cannot load leaves its slab as text only
+  root.querySelectorAll('.entry-photo').forEach((photo) => photo.addEventListener('error', () => { photo.remove(); measure(); }));
 
   measure();
   gsap.ticker.add(update, false, true); // before the glass is drawn

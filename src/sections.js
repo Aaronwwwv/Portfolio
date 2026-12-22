@@ -67,6 +67,9 @@ function detailOf(route) {
   return page?.classList.contains('detail-page') ? page : null;
 }
 
+// Where the long page was left for a detail page: Retour brings it back to that very spot
+let left = null; // { view, y }
+
 // Puts the DOM in the state of the route, at once: a detail page alone at the top, or the long page at the section.
 function apply(route) {
   const detail = detailOf(route);
@@ -81,7 +84,10 @@ function apply(route) {
   if (theme) document.documentElement.dataset.theme = theme;
   else delete document.documentElement.dataset.theme;
   themeColor.content = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
-  const top = detail || route.view === HOME ? 0 : document.getElementById(route.view).offsetTop;
+  const back = !detail && left?.view === route.view ? left.y : null;
+  if (!detail) left = null;
+  const aim = () => (detail ? 0 : back ?? (route.view === HOME ? 0 : document.getElementById(route.view).offsetTop));
+  const top = aim();
   lenis.resize(); // the page just grew or shrank: Lenis would clamp to the old length
   lenis.scrollTo(top, { immediate: true, force: true });
   spied = null;
@@ -90,7 +96,7 @@ function apply(route) {
     // Some sections measure their layout on section:change: aim again once it has settled
     requestAnimationFrame(() => {
       lenis.resize();
-      lenis.scrollTo(document.getElementById(route.view).offsetTop, { immediate: true, force: true });
+      lenis.scrollTo(aim(), { immediate: true, force: true });
       spy();
     });
   } else if (!detail) spy();
@@ -147,6 +153,7 @@ function navigate(route) {
     lenis.scrollTo(top, { duration: reducedMotion.matches ? 0 : 1.2, immediate: reducedMotion.matches, force: true });
     return;
   }
+  if (!previous.detail && route.detail) left = { view: route.view, y: lenis.scroll };
   // A warp or a fade cut short ends in its end state, so the DOM always starts from a page at rest.
   finishTransition();
   timeline?.kill();
@@ -196,7 +203,7 @@ function onKeyDown(event) {
 }
 
 // The warp into an experience starts from the middle of the link that was clicked (or activated from the keyboard).
-document.querySelectorAll('a.exp-link, a.small-link, a.fan-card').forEach((link) => {
+document.querySelectorAll('a.exp-link, a.small-link, a.fan-card, a.entry-link').forEach((link) => {
   link.addEventListener('click', () => {
     const box = link.getBoundingClientRect();
     pendingOrigin = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
