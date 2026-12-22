@@ -121,7 +121,7 @@ void main() {
       float thick = 0.55 + 0.35 * N.y + 0.25 * swirl;
       vec3 film = 0.5 + 0.5 * cos(6.2831 * (thick * 2.2 + vec3(0.0, 0.33, 0.67)));
       vec3 bubble = behind * (0.96 + 0.04 * bz);
-      bubble += film * (0.05 + 0.5 * fres);
+      bubble += (film - 0.5) * 0.16 * pow(1.0 - bz, 3.0) + vec3(0.06) * fres;
       bubble += vec3(1.0) * pow(max(dot(N, normalize(vec3(-0.45, -0.55, 0.7))), 0.0), 90.0) * 0.9;
       bubble += vec3(1.0) * pow(max(dot(N, normalize(vec3(0.5, 0.62, 0.6))), 0.0), 140.0) * 0.35;
       bubble += vec3(0.9, 0.95, 1.0) * smoothstep(0.86, 1.0, bd) * 0.12;
@@ -146,7 +146,7 @@ void main() {
     if (d > 0.0) {
       // Soft shadow on the page under the slab
       float s = 1.0 - clamp(d / (60.0 * uRatio), 0.0, 1.0);
-      col *= 1.0 - 0.28 * s * s;
+      col *= 1.0 - 0.16 * s * s;
       continue;
     }
     float t = clamp(-d / uBevel, 0.0, 1.0);
@@ -155,20 +155,20 @@ void main() {
     float slope = x / sqrt(max(1.0 - x * x, 0.04));
     float shift = min(slope, 2.6) * uBevel * 0.42;
     vec3 refracted = vec3(
-      scene(p + n * shift * 0.94).r,
+      scene(p + n * shift * 0.88).r,
       scene(p + n * shift).g,
-      scene(p + n * shift * 1.06).b);
+      scene(p + n * shift * 1.13).b);
     // Thickness: the glass darkens a touch toward its edge, and the lit rim catches light from the top left
     vec2 light = normalize(vec2(-0.55, -0.83));
     float rim = x * x * x;
     float lit = pow(max(dot(n, light), 0.0), 1.6) * rim;
     float away = pow(max(dot(n, -light), 0.0), 1.6) * rim;
-    refracted *= (1.0 - 0.22 * x * x) * (1.0 - uShape[i].z);
-    refracted += vec3(1.0, 0.98, 0.94) * lit * 0.5;
+    refracted *= 1.0 - uShape[i].z;
+    refracted += vec3(1.0, 0.98, 0.94) * lit * 0.3;
     refracted -= vec3(0.025) * away;
     // A thin bright line just inside the rim, where real glass catches the light on its edge
     float line = 1.0 - smoothstep(0.6 * uRatio, 2.2 * uRatio, -d);
-    refracted += vec3(1.0, 0.98, 0.95) * line * (0.1 + 0.22 * max(dot(n, light), 0.0));
+    // (no drawn rim line: the edge stays smooth)
     // A soft diagonal reflection across the face: it slides with the card's position on screen, so it moves when the card does
     vec2 face = local / max(halfSize, vec2(1.0));
     float sweep = dot(face, normalize(vec2(1.0, 0.55))) + (c.x / uRes.x - 0.5) * 0.9;
