@@ -17,7 +17,7 @@
   --title-band: 120px; /* reserved 24px below the top of the viewport for the swarm's page title; swarm.js reads it */
   --title-gap: 48px; /* free space between the band and the page content, so the formed title keeps clear of the text */
   --page-top: calc(24px + var(--title-band) + var(--title-gap));
-  --page-bottom: 96px; /* clears the glass menu fixed at the foot of the screen */
+  --page-bottom: 112px; /* clears the glass menu fixed at the foot of the screen */
   --gutter: clamp(20px, 5vw, 96px); /* page margin on each side */
   --wrap-max: 1680px; /* widest the content gets */
   --measure: 58ch; /* longest line of running text: at most about 78 characters of Jost, whose letters are narrower than its 0 */
@@ -313,7 +313,7 @@ button.back:focus-visible { outline: 2px solid var(--accent-text); outline-offse
 .contact-list dd span { user-select: all; }
 
 @media (max-width: 760px) {
-  :root { --page-bottom: 88px; }
+  :root { --page-bottom: 108px; }
   .small-grid { grid-template-columns: minmax(0, 1fr); }
   .wrap, .stack { gap: 40px; }
   .contact-list { grid-template-columns: minmax(0, 1fr); align-content: start; }
@@ -358,7 +358,7 @@ button.back:focus-visible { outline: 2px solid var(--accent-text); outline-offse
 .lg::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(120% 70% at 22% 0%, rgba(255, 255, 255, var(--glass-spec)), transparent 55%); mix-blend-mode: screen; z-index: 2; }
 /* Text scrolling behind the pill is dimmed by a tint of the paper and kept off the labels by a halo of the paper */
 .gmenu { background: linear-gradient(color-mix(in srgb, var(--paper) 58%, transparent), color-mix(in srgb, var(--paper) 58%, transparent)), linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.015) 45%, rgba(255, 255, 255, 0.05)); }
-.gmenu { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 2px; padding: 6px; border-radius: 999px; max-width: calc(100vw - 24px); transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1) 0.35s; }
+.gmenu { position: fixed; bottom: 36px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 2px; padding: 6px; border-radius: 999px; max-width: calc(100vw - 24px); transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1) 0.35s; }
 html.is-intro .gmenu { opacity: 0; pointer-events: none; transition: none; }
 .gmenu a { position: relative; z-index: 3; display: inline-grid; place-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; font: 500 15px/1 var(--body); letter-spacing: 0.01em; color: var(--ink); text-shadow: 0 0 8px var(--paper), 0 0 3px var(--paper); text-decoration: none; white-space: nowrap; flex-shrink: 0; transition: color 0.3s ease; }
 /* The bold width is reserved by a hidden copy, so the label never shifts the items when the weight changes */
@@ -502,7 +502,6 @@ html.rv-on:not(.is-intro) .hero .lede .w { animation: word-rise 0.9s cubic-bezie
 @keyframes roll { 0%, 20% { transform: translateY(0); } 25%, 45% { transform: translateY(-1.4em); } 50%, 70% { transform: translateY(-2.8em); } 75%, 95% { transform: translateY(-4.2em); } 100% { transform: translateY(-5.6em); } }
 @media (prefers-reduced-motion: reduce) { .roll-track { animation: none; } }
 /* The frames share one canvas, bottom aligned: 68 % of the card keeps the seated drawing as wide as before */
-.fan-card .avatar { display: block; aspect-ratio: 420 / 535; position: absolute; left: 50%; bottom: 100%; width: 68%; height: auto; transform-origin: 50% 78%; translate: -50% 23%; pointer-events: none; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45)); z-index: -1; }
 
 /* ---------- Contact: one large glass pill for the e-mail, two below ---------- */
 #contact { min-height: calc(100svh - var(--page-bottom)); display: grid; grid-template-rows: auto 1fr; }
@@ -519,7 +518,6 @@ html.rv-on:not(.is-intro) .hero .lede .w { animation: word-rise 0.9s cubic-bezie
 #projets-liste .veil { border-radius: 32px; }
 
 @media (min-width: 761px) { .fan-card { aspect-ratio: 5 / 5.4; } }
-@media (max-width: 760px) { .fan-card .avatar { width: 88%; left: 50%; } }
 
 /* The relief of every glass pill (glass.js), under the liquid and the labels */
 .gmenu canvas.relief, button.back canvas.relief, .pill canvas.relief { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; border-radius: inherit; }
@@ -537,17 +535,11 @@ html.rv-on:not(.is-intro) .hero .lede .w { animation: word-rise 0.9s cubic-bezie
   .hero { gap: 12px; }
 }
 
-.fan-card .avatar::after { content: ""; position: absolute; left: 18%; right: 18%; top: 74%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), transparent); z-index: -1; }
-.fan-card .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.09s linear; }
-.fan-card .avatar img.on { opacity: 1; }
 
 /* Depth of field (depth.js): the blocks it moves are composited on their own */
 html.depth-on .entry, html.depth-on .exp-step, html.depth-on .small, html.depth-on .detail .card { will-change: transform, opacity; }
 
 /* ---------- Parcours on the long page: two columns, one line of detail per degree ---------- */
-@media (min-width: 980px) {
-  html.one-page #parcours-liste { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 72px; align-items: start; }
-}
 html.one-page #parcours-liste .entry ul { list-style: none; padding: 0; margin: 6px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
 html.one-page #parcours-liste .entry ul li { margin: 0; }
 html.one-page #parcours-liste .entry ul li:not(:first-child) { display: none; }
@@ -559,9 +551,45 @@ html.rv-on:not(.is-intro) .fan-card { animation: deal 1.1s cubic-bezier(0.2, 1.2
 .fan-card:nth-child(3) { --deal: 1; }
 .fan-card:nth-child(2) { --deal: 2; }
 @keyframes deal { from { translate: 0 70svh; opacity: 0; } 60% { opacity: 1; } to { translate: 0 0; opacity: 1; } }
-html.rv-on:not(.is-intro) .fan-card .avatar { animation: drop 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) both; animation-delay: 1.4s; }
-@keyframes drop { from { translate: -50% calc(23% - 60px); opacity: 0; } to { translate: -50% 23%; opacity: 1; } }
 
 /* With WebGL the experience cards are drawn as glass by the shader: no panel of their own */
 html.gl-on.one-page:not([data-theme]) .exp-link { background: none; border-color: transparent; box-shadow: none; border-radius: 20px; }
 html.gl-on.one-page:not([data-theme]) .exp-link .exp-title, html.gl-on.one-page:not([data-theme]) .exp-link .exp-date { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6); }
+
+/* No mix-blend-mode here: a blended child cuts the pill off from the page and the lens would have nothing to bend.
+   Polished glass catches the light where the cursor is: a soft spot slides along the top rim of each pill */
+.gmenu::before, button.back::before, .pill::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; opacity: var(--sheen, 0); transition: opacity 0.5s ease; background: radial-gradient(70px 26px at var(--mx, 50%) 0%, rgba(255, 255, 255, 0.55), transparent 70%), radial-gradient(120px 40px at var(--mx, 50%) 100%, rgba(255, 255, 255, 0.12), transparent 70%); }
+
+/* ---------- Education: a road in perspective (road.js moves the camera, glass-gl.js draws the road) ---------- */
+.road-avatar { display: none; }
+.road.on { height: 340svh; margin-inline: calc(50% - 50vw); }
+.road.on .road-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.road.on .section-head { position: absolute; left: var(--gutter); top: 12svh; z-index: 20; }
+html.one-page #parcours-liste .road.on .entry { position: absolute; left: 0; top: 0; margin: 0; width: min(440px, 80vw); max-width: none; padding: 26px 30px 28px; border-radius: 24px; transform-origin: 50% 100%; visibility: hidden; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.75), 0 0 3px rgba(0, 0, 0, 0.5); will-change: transform, opacity; }
+html.one-page #parcours-liste .road.on .entry ul, html.one-page #parcours-liste .road.on .entry .meta { color: var(--ink); }
+html:not(.gl-on) .road.on .entry { background: color-mix(in srgb, var(--sheet) 82%, transparent); }
+.road.on .road-avatar { display: block; position: absolute; left: 0; top: 0; width: min(330px, 62vw); transform-origin: 50% 100%; visibility: hidden; will-change: transform, opacity; }
+.road.on .road-avatar::before { content: ""; position: absolute; left: 2%; right: 2%; bottom: -3%; height: 22%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.75), transparent); }
+.road-avatar img { position: relative; display: block; width: 100%; height: auto; }
+.road-avatar img.awake { position: absolute; inset: 0; opacity: 0; transition: opacity 0.18s ease; }
+.road-avatar.is-awake img.awake { opacity: 1; }
+
+/* ---------- The avatar seated on the top edge of the middle card ----------
+   His seat is 85 % of the way down the drawing. The drawing is --aw wide (share of the card) and 535/420 as tall, and a
+   percentage margin counts from the card's width, so the last 15 % (his boots) hang in front of the glass, whatever the
+   size. Placed without transform or translate: avatar.js rotates .avatar-body, and GSAP would add them a second time. */
+.fan-card .avatar { --aw: 0.68; display: block; position: absolute; left: calc((1 - var(--aw)) * 50%); width: calc(var(--aw) * 100%); aspect-ratio: 420 / 535; bottom: 100%; margin-bottom: calc(var(--aw) * -19.1%); pointer-events: none; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.4)); }
+.avatar-body { display: block; position: absolute; inset: 0; transform-origin: 50% 85%; }
+.avatar-body img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 0.16s ease; }
+.avatar-body img.grin, .avatar.is-grinning img.on { opacity: 0; }
+.avatar.is-grinning img.grin { opacity: 1; }
+.avatar.is-grinning img.on { transition-delay: 0.1s; }
+@media (max-width: 760px) { .fan-card .avatar { --aw: 0.88; } }
+html.rv-on:not(.is-intro) .fan-card .avatar { animation: drop 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) 1.4s both; }
+@keyframes drop { from { translate: 0 -60px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@media (max-width: 520px) { .fan-title { font-size: 14px; letter-spacing: -0.03em; } }
+.road.on .section-head { top: max(132px, 15svh); }
+
+/* The bending layer of a glass pill (glass.js) reaches past the pill, so the pill must not clip it */
+.bend { position: absolute; z-index: 0; pointer-events: none; }
+html .gmenu, html button.back, html .pill { overflow: visible; -webkit-backdrop-filter: none; backdrop-filter: none; }
