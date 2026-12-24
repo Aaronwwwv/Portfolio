@@ -7,6 +7,8 @@ import { lenis } from './scroll.js';
 // page: three planes at three speeds. Positions are measured once per layout (no layout read per frame) and each
 // style is written only when its value changes. Blur only with a fine pointer: on phones opacity and movement only.
 // Reduced motion: nothing moves.
+import { touch } from './device.js';
+
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const BLOCKS = '.detail .card, .entry, .exp-step, .small, .section-head h2, .reach';
@@ -24,7 +26,16 @@ function pageTop(element) {
   return top;
 }
 
-if (!reducedMotion) {
+if (touch && !reducedMotion) {
+  // On touch a block arrives once, by itself, instead of being moved by every pixel of scroll
+  const blocks = document.querySelectorAll('.detail .card, .exp-step, .small, .contact-pills > *, .reach > *');
+  const watcher = new IntersectionObserver((entries) => entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add('arrived');
+    watcher.unobserve(entry.target);
+  }), { rootMargin: '0px 0px 40px 0px' });
+  blocks.forEach((block) => { block.classList.add('arrives'); watcher.observe(block); });
+} else if (!reducedMotion) {
   const items = [...document.querySelectorAll(BLOCKS)].filter((element) => !element.closest('.road.on')).map((element) => ({ element, top: 0, height: 0, shown: false, key: '' }));
   const lede = document.querySelector('.hero .lede');
   const roll = document.querySelector('.hero .roll');

@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { touch } from './device.js';
 import { lenis } from './scroll.js';
 import { runWarp, finishTransition } from './warp.js';
 
@@ -157,7 +158,7 @@ function navigate(route) {
   gsap.set(views, { clearProps: 'opacity' });
   const origin = pendingOrigin;
   pendingOrigin = null;
-  const warp = isWarpMove(previous, route);
+  const warp = !touch && isWarpMove(previous, route); // the streaks of the warp are the swarm's: a fade on touch
 
   if (warp && !reducedMotion.matches) {
     const forward = depthOf(route) > depthOf(previous);

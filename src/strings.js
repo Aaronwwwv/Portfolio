@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { cursorState } from './cursor.js';
 import { lenis } from './scroll.js';
+import { touch } from './device.js';
 import { warpRunning } from './warp.js';
 
 // Guitar strings: every rule marked data-string is drawn here as a string fixed at both ends that the paint blob
@@ -217,7 +218,7 @@ function tick(time, deltaTime) {
 
 function initStrings() {
   const rules = [...document.querySelectorAll('[data-string]')];
-  if (!rules.length) return;
+  if (!rules.length || touch) return; // on touch the rules keep their plain CSS line, which moves with the text
   canvas = document.createElement('canvas');
   canvas.id = 'strings-canvas';
   canvas.setAttribute('aria-hidden', 'true');

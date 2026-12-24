@@ -1,4 +1,6 @@
 import gsap from 'gsap';
+import { touch } from './device.js';
+import { lenis } from './scroll.js';
 import { shift, frameShape } from './frame.js';
 import { road } from './road.js';
 import { sky, readSky } from './sky.js';
@@ -94,7 +96,7 @@ vec3 sunset(vec2 p, float f) {
   col = mix(col, low, smoothstep(0.50, 1.0, y));
   // The sun: in clear sky above the cards at first, it goes down with the scroll and ends half under the horizon
   float wide = smoothstep(0.8, 1.2, span);
-  vec2 sun = vec2(span * mix(0.72, 0.80, wide), mix(mix(0.45, 0.30, wide), line + 0.01, smoothstep(0.0, 0.95, f)));
+  vec2 sun = vec2(span * 0.80, mix(mix(0.585, 0.30, wide), line + 0.01, smoothstep(0.0, 0.95, f)));
   float size = mix(0.068, 0.094, wide) * mix(1.0, 1.25, f);
   float far = length(q - sun);
   col += light * exp(-far * far * 9.0) * mix(0.40, 0.16, f);
@@ -114,6 +116,7 @@ vec3 sunset(vec2 p, float f) {
   vec3 sunlight = mix(crown, foot, smoothstep(-size, size, q.y - sun.y));
   col = mix(col, sunlight, disc * (1.0 - 0.38 * body * smoothstep(-0.4, 0.9, (q.y - sun.y) / size)));
   col *= mix(0.60, 1.0, smoothstep(0.05, 0.62, q.x / span)); // the side away from the sun, where the text stands, is darker
+  col *= mix(mix(0.36, 1.0, smoothstep(0.46, 0.60, q.y)), 1.0, wide); // on a phone the name fills the top of the sky
   // Under the horizon: dark land, a last glow along its edge
   float ground = smoothstep(line - 0.03, line + 0.16, q.y);
   col = mix(col, high * 0.42 + low * 0.10 * exp(-(q.y - line) * 9.0), ground);
@@ -324,6 +327,9 @@ let canvas = null;
 let uniforms = {};
 const steps = document.querySelectorAll('.exp-link');
 let ratio = 1;
+let laidWidth = 0;
+let paintedPhase = -1;
+let touchClock = 0; // s, the sky's own time on touch
 let quality = 1; // lowered by watch() on slow devices
 let lastFrame = -1;
 let lastTime = 0;
@@ -354,12 +360,17 @@ function readColours() {
 
 function resize() {
   if (!canvas) return;
+  // On a phone the address bar slides in and out while scrolling: a change of height alone must not redraw the canvas at
+  // a new size, so it is made as tall as the screen can get and kept
+  if (touch && window.innerWidth === laidWidth) return;
+  laidWidth = window.innerWidth;
+  const tall = touch ? Math.max(window.innerHeight, window.screen.height) : window.innerHeight;
   const scale = (finePointer ? 0.8 : 0.75) * quality;
-  ratio = Math.min(window.devicePixelRatio || 1, 2) * scale;
+  ratio = touch ? 0.6 : Math.min(window.devicePixelRatio || 1, 2) * scale; // on touch it only holds a soft sky
   canvas.width = Math.max(2, Math.round(window.innerWidth * ratio));
-  canvas.height = Math.max(2, Math.round(window.innerHeight * ratio));
+  canvas.height = Math.max(2, Math.round(tall * ratio));
   canvas.style.width = `${window.innerWidth}px`;
-  canvas.style.height = `${window.innerHeight}px`;
+  canvas.style.height = `${tall}px`;
   // The aurora texture: a third of the screen in CSS px, which is plenty for light this soft
   smallW = Math.max(16, Math.round(window.innerWidth / 3));
   smallH = Math.max(16, Math.round(window.innerHeight / 3));
@@ -375,16 +386,8 @@ function visible() {
   return !document.hidden && (!theme || theme === 'cointegration');
 }
 
-export function draw() {
-  if (!gl || !visible()) return;
-  const frameId = gsap.ticker.frame;
-  if (frameId === lastFrame) return;
-  lastFrame = frameId;
-  cardData.fill(0);
-  shapeData.fill(0);
-  angleData.fill(0);
-  fadeData.fill(1);
-  const inView = (element) => { if (!element || !element.offsetWidth) return false; const r = element.getBoundingClientRect(); return r.bottom > -80 && r.top < window.innerHeight + 80; };
+// Every glass slab of the page, read from the elements they belong to. Mouse version only: see device.js
+function placeSlabs(inView) {
   if (inView(document.querySelector('.fan'))) {
     for (let i = 0; i < cards.length && i < 3; i += 1) {
       // A tilted card: its bounding box gives the centre, its layout size the slab, its matrix the angle
@@ -449,6 +452,19 @@ export function draw() {
     shapeData[slot * 3 + 1] = 32 * ratio;
     shapeData[slot * 3 + 2] = sky.to[0] === 1 ? 0.66 : 0; // the sun can pass right behind them
   }
+}
+
+export function draw() {
+  if (!gl || !visible()) return;
+  const frameId = gsap.ticker.frame;
+  if (frameId === lastFrame) return;
+  lastFrame = frameId;
+  cardData.fill(0);
+  shapeData.fill(0);
+  angleData.fill(0);
+  fadeData.fill(1);
+  const inView = (element) => { if (!element || !element.offsetWidth) return false; const r = element.getBoundingClientRect(); return r.bottom > -80 && r.top < window.innerHeight + 80; };
+  if (!touch) placeSlabs(inView);
   if (menu) {
     // The menu pill: same glass, a thinner bevel, a little darker inside so its labels stay readable
     const box = menu.getBoundingClientRect();
@@ -464,7 +480,17 @@ export function draw() {
   const { from, to, reveal, border } = sky;
   const wiping = reveal.r >= 0 || (to[0] !== to[1] && border > -80 && border < window.innerHeight + 80) || from !== to;
   skyFrame += 1;
-  const paintSky = finePointer || reducedMotion || wiping || skyFrame % 2 === 0;
+  if (touch) {
+    // While the finger moves the page the sky holds still and leaves the phone to the scroll; its clock stops with it, so
+    // it goes on from where it was. Only a sun on its way down, or a sky being replaced, is still followed.
+    readSky();
+    const sinking = sky.to[0] === 1 && Math.abs(sky.phase - paintedPhase) > 0.004;
+    if (lenis.isScrolling && !wiping && !sinking) return;
+    if (!wiping && !sinking && skyFrame % 2) return; // a slow sky needs no more than every other frame
+    paintedPhase = sky.phase;
+    touchClock += Math.min(0.05, gsap.ticker.deltaRatio(60) / 30);
+  }
+  const paintSky = touch || finePointer || reducedMotion || wiping || skyFrame % 2 === 0;
   // Pass 1: the sky into the small texture
   if (paintSky) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, sceneBuffer);
@@ -472,14 +498,14 @@ export function draw() {
   gl.useProgram(sceneProgram);
   gl.uniform2f(sceneUniforms.uRes, canvas.width, canvas.height);
   gl.uniform2f(sceneUniforms.uSmall, smallW, smallH);
-  gl.uniform1f(sceneUniforms.uTime, gsap.ticker.time);
+  gl.uniform1f(sceneUniforms.uTime, touch ? touchClock : gsap.ticker.time);
   gl.uniform2f(sceneUniforms.uShift, shift.x, shift.y);
   gl.uniform3fv(sceneUniforms.uC1, colours[0]);
   gl.uniform3fv(sceneUniforms.uC2, colours[1]);
   gl.uniform3fv(sceneUniforms.uC3, colours[2]);
   readSky();
   gl.uniform4f(sceneUniforms.uPair, sky.from[0], sky.from[1], sky.to[0], sky.to[1]);
-  gl.uniform4f(sceneUniforms.uSky, sky.phase, sky.phaseBelow, sky.border * ratio, 26 * ratio);
+  gl.uniform4f(sceneUniforms.uSky, sky.phase, sky.phaseBelow, sky.border * ratio, (touch ? 150 : 26) * ratio); // on touch the edge is soft: a late frame cannot show
   gl.uniform3f(sceneUniforms.uReveal, sky.reveal.x * ratio, sky.reveal.y * ratio, sky.reveal.r < 0 ? -1 : sky.reveal.r * ratio);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -510,7 +536,7 @@ export function draw() {
   gl.uniform3fv(uniforms.uShape, shapeData);
   gl.uniform1fv(uniforms.uAngle, angleData);
   gl.uniform1fv(uniforms.uFade, fadeData);
-  gl.uniform4f(uniforms.uRoad, road.top, road.height, road.camera, road.on && road.visible ? 1 : 0);
+  gl.uniform4f(uniforms.uRoad, road.top, road.height, road.camera, !touch && road.on && road.visible ? 1 : 0);
   gl.uniform4f(uniforms.uRoadEye, road.horizon, road.eye, road.focal, road.cameraX);
   gl.uniform2f(uniforms.uRoadForm, road.half, road.bend);
   gl.uniform1f(uniforms.uRatio, ratio);
@@ -527,6 +553,7 @@ let average = 16;
 let slowFrames = 0;
 
 function watch(deltaTime) {
+  if (touch) return;
   if (step === STEPS.length - 1 || deltaTime > 250) return; // a long gap is a hidden tab, not a slow device
   average += (deltaTime - average) * 0.08;
   slowFrames = average > SLOW ? slowFrames + 1 : 0;

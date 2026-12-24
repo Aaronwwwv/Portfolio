@@ -743,3 +743,41 @@ html:not([data-sky="sunset"]) .hero .roll { color: #DFC288; }
 .marquee-track { display: flex; width: max-content; column-gap: clamp(64px, 9vw, 150px); will-change: transform; font: italic 700 clamp(26px, 1rem + 1.9vw, 48px)/1.15 var(--body); letter-spacing: 0.15em; text-transform: uppercase; white-space: nowrap; color: var(--ink); }
 .marquee-track span { margin-right: -0.15em; } /* the spacing after the last letter does not count in the gap */
 .marquee { overflow-x: clip; }
+
+/* ---------- Touch screens (device.js): everything that belongs to the content moves with it ---------- */
+html.touch .fan-card, html.touch.one-page:not([data-theme]) .exp-link, html.touch.one-page #parcours-liste .road .entry {
+  background: linear-gradient(160deg, rgba(38, 40, 56, 0.58), rgba(12, 13, 22, 0.62) 55%, rgba(26, 28, 42, 0.58));
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.34); border: 0; border-radius: 22px; }
+html.touch.one-page:not([data-theme]) .exp-link { border-radius: 20px; position: relative; }
+html.touch .sheen { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; border-radius: inherit; }
+html.touch .fan-card::before, html.touch .fan-card::after { display: none; }
+html.touch .exp-step { animation: none; will-change: auto; }
+/* No live blur under the finger: the bands are painted */
+html.touch .strip::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--paper) 82%, transparent); }
+html.touch #projets-liste .veil { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--paper) 93%, var(--ink)); }
+html.touch[data-theme="rugtraak"] .detail-page .card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(14, 11, 34, 0.9); }
+html.touch.no-lens .gmenu { background: color-mix(in srgb, var(--paper) 80%, transparent); }
+/* The section names, spelled by the particles with a mouse, are plain titles here */
+html.touch.one-page .swarm-slot { display: none; }
+html.touch.one-page .touch-title { display: block; }
+.touch-title { display: none; margin: 40px 0 18px; font-size: clamp(46px, 15.5vw, 92px); font-weight: 800; line-height: 1; letter-spacing: -0.05em; color: var(--ink); }
+/* One arrival per block */
+html.touch .arrives { opacity: 0; transform: translateY(26px); }
+html.touch .arrives.arrived { opacity: 1; transform: none; transition: opacity 0.5s ease, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+/* The road: a strip lying on the ground of the pinned stage, seen by the camera of road.js */
+.road-floor { position: absolute; inset: 0; perspective: 900px; perspective-origin: 50% var(--horizon); overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(transparent calc(var(--horizon) + 8px), #000 calc(var(--horizon) + 200px)); mask-image: linear-gradient(transparent calc(var(--horizon) + 8px), #000 calc(var(--horizon) + 200px)); }
+.road-floor > i { position: absolute; left: 50%; top: calc(var(--horizon) + var(--eye) - 2900px); width: 78px; height: 2900px; transform-origin: 50% 100%; will-change: transform; background: repeating-linear-gradient(#0000 0 34px, rgba(236, 232, 255, 0.72) 34px 62px, #0000 62px 100px) 50% 0 / 1.6px 100% no-repeat, linear-gradient(90deg, #0000 1px, #d9b56e 1.4px 2.8px, #0b0c14 3.2px calc(100% - 3.2px), #d9b56e calc(100% - 2.8px) calc(100% - 1.4px), #0000 calc(100% - 1px)); }
+@media (prefers-reduced-motion: reduce) { html.touch .arrives { opacity: 1; transform: none; } }
+.road-floor { -webkit-mask-image: linear-gradient(transparent calc(var(--horizon) + 8px), #000 calc(var(--horizon) + 200px), #000 78%, transparent); mask-image: linear-gradient(transparent calc(var(--horizon) + 8px), #000 calc(var(--horizon) + 200px), #000 78%, transparent); }
+html.touch.one-page #parcours-liste .road .entry { background: linear-gradient(160deg, rgba(32, 34, 50, 0.84), rgba(12, 13, 22, 0.88) 55%, rgba(24, 26, 40, 0.84)); }
+/* The address bar changes the height of the screen while scrolling: the backgrounds are as tall as it ever gets */
+html.touch #theme-canvas { height: 100lvh; }
+html.touch #frame { height: 100lvh; bottom: auto; }
+/* Under the thumb the menu passes over dense text all the time: a tint keeps its labels readable */
+html.touch .gmenu { background: color-mix(in srgb, var(--paper) 66%, transparent); }
+html.touch .gmenu { background: color-mix(in srgb, var(--paper) 84%, transparent); }
+html.touch.one-page #parcours-liste .road:not(.on) .entry { padding: 18px 20px; margin-bottom: 12px; position: relative; }
+html.touch:not([data-sky="sunset"]) .hero .roll { color: #EDD6A2; }
+html.touch .fan-card { background: linear-gradient(160deg, rgba(34, 34, 48, 0.76), rgba(12, 13, 22, 0.8) 55%, rgba(24, 25, 38, 0.76)); }
+html.touch .contact-pills .pill, html.touch .reach .pill { background: rgba(16, 17, 27, 0.8); }
+html.touch .hero .roll { font-weight: 600; }

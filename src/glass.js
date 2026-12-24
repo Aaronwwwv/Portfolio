@@ -1,4 +1,6 @@
 import gsap from 'gsap';
+import { lenis } from './scroll.js';
+import { touch } from './device.js';
 
 // Bottom pill menu in liquid glass, ported from the ML dashboard. The pill is transparent and only bends what passes behind
 // it (Chromium: an edge-refraction map used as backdrop-filter; other browsers keep the transparent pill with its rim).
@@ -200,15 +202,37 @@ function reliefAll() {
   document.querySelectorAll('.gmenu, button.back, .pill').forEach((element) => { if (element.offsetWidth) relief(element); });
 }
 
+// The menu's lens is redrawn by the browser for every image of a scroll. A phone that cannot follow loses it for good:
+// the pill keeps its relief on a dark tint. Judged on the images of the first scrolls.
+let heavy = false;
+if (touch && chromium) {
+  let last = 0;
+  let mean = 12;
+  let count = 0;
+  const judge = (time) => {
+    const gap = (time - last) * 1000;
+    last = time;
+    if (!lenis.isScrolling || gap > 200) return;
+    mean += (gap - mean) * 0.08;
+    count += 1;
+    if (mean > 21 && count > 30) {
+      heavy = true;
+      menu.querySelector(':scope > .bend')?.remove();
+      root.classList.add('no-lens');
+      gsap.ticker.remove(judge);
+    }
+  };
+  gsap.ticker.add(judge);
+}
+
 function buildLens() {
   reliefAll();
   defs.innerHTML = '';
   lensCount = 0;
   // The pill bends across its whole height, like a glass rod: what passes under it is pulled toward the rims
-  lensPill(menu);
-  // On touch screens the contact pills skip the lens: only the soft sky passes under them, where it cannot be seen
-  const bent = window.matchMedia('(pointer: coarse)').matches ? '.sky-btn, .detail-page .back' : '.pill, .detail-page .back';
-  document.querySelectorAll(bent).forEach((pill) => { if (pill.offsetWidth) lensPill(pill); });
+  if (!heavy) lensPill(menu);
+  if (touch) return; // one lens at most on a phone, the menu's
+  document.querySelectorAll('.pill, .detail-page .back').forEach((pill) => { if (pill.offsetWidth) lensPill(pill); });
   if (!document.documentElement.classList.contains('gl-on')) document.querySelectorAll('.fan-card').forEach((card) => lens(card, 26, 58, -2.4, 1.35));
 }
 

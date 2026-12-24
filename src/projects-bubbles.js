@@ -1,6 +1,7 @@
 import Matter from 'matter-js';
 import gsap from 'gsap';
 import { warpRunning } from './warp.js';
+import { touch } from './device.js';
 
 const { Bodies, Body, Composite, Engine, Events, Mouse, MouseConstraint, Query, Render, Runner } = Matter;
 
@@ -51,11 +52,6 @@ const ANGULAR_DAMPING = 0.995; // spin kept per step; it replaces Matter's air f
 export const bubbleDiscs = { count: 0, data: new Float32Array(16) };
 const LOGO_SHARE = 0.46; // logo diameter, as a share of the bubble diameter
 const LOGO_FEATHER = 0.82; // share of the logo radius kept opaque on a feathered logo; beyond it the edge fades out
-const BODY_INNER = '#141217';
-const BODY_OUTER = '#0a0908';
-const RIM_COLOR = 'rgba(201, 169, 106, 0.16)';
-const RIM_WIDTH = 1; // px
-const GLOW_COLOR = 'rgba(201, 169, 106, 0.10)';
 const GLOW_SIZE = 22; // px, outer glow
 // Light: a fixed point at the top left of the viewport. Each bubble's glint sits on the side facing it, whatever the body angle.
 const LIGHT_SOURCE = { x: 0.08, y: 0.05 }; // fractions of window.innerWidth and window.innerHeight
@@ -165,28 +161,39 @@ function logoSprite(logo, image, diameter, ratio) {
   return canvas;
 }
 
-// Body: dark radial fill, thin gold rim and a faint outer glow. Centred, GLOW_SIZE of margin around the circle.
-function bodySprite(radius, ratio) {
-  const size = 2 * (radius + GLOW_SIZE);
+// A clear glass sphere, drawn once: almost empty in the middle, light gathering at the rim, a window of light at the top
+// left and its reflection at the bottom right, with a trace of gold and blue where the edge would split the light.
+function glassSprite(radius, ratio) {
+  const size = 2 * radius;
   const { canvas, context } = sprite(size, size, ratio);
-  const centre = size / 2;
-  const glow = context.createRadialGradient(centre, centre, radius, centre, centre, radius + GLOW_SIZE);
-  glow.addColorStop(0, GLOW_COLOR);
-  glow.addColorStop(1, 'rgba(201, 169, 106, 0)');
-  context.fillStyle = glow;
-  context.fillRect(0, 0, size, size);
-  const fill = context.createRadialGradient(centre, centre, 0, centre, centre, radius);
-  fill.addColorStop(0, BODY_INNER);
-  fill.addColorStop(1, BODY_OUTER);
-  context.fillStyle = fill;
+  const ring = (stops, x = radius, y = radius) => {
+    const paint = context.createRadialGradient(x, y, 0, x, y, radius);
+    stops.forEach(([at, colour]) => paint.addColorStop(at, colour));
+    context.fillStyle = paint;
+    context.fillRect(0, 0, size, size);
+  };
   context.beginPath();
-  context.arc(centre, centre, radius, 0, Math.PI * 2);
-  context.fill();
-  context.strokeStyle = RIM_COLOR;
-  context.lineWidth = RIM_WIDTH;
-  context.beginPath();
-  context.arc(centre, centre, radius - RIM_WIDTH / 2, 0, Math.PI * 2);
-  context.stroke();
+  context.arc(radius, radius, radius - 0.5, 0, Math.PI * 2);
+  context.clip();
+  ring([[0, 'rgba(8, 9, 16, 0.42)'], [0.7, 'rgba(8, 9, 16, 0.2)'], [1, 'rgba(8, 9, 16, 0.05)']]);
+  ring([[0, 'rgba(255, 255, 255, 0)'], [0.72, 'rgba(255, 255, 255, 0)'], [0.9, 'rgba(226, 232, 255, 0.1)'], [0.975, 'rgba(240, 240, 255, 0.34)'], [1, 'rgba(255, 255, 255, 0.12)']]);
+  context.globalCompositeOperation = 'screen';
+  ring([[0, 'rgba(0, 0, 0, 0)'], [0.8, 'rgba(0, 0, 0, 0)'], [0.96, 'rgba(201, 169, 106, 0.3)'], [1, 'rgba(0, 0, 0, 0)']], radius * 0.95, radius * 1.05);
+  ring([[0, 'rgba(0, 0, 0, 0)'], [0.8, 'rgba(0, 0, 0, 0)'], [0.96, 'rgba(70, 120, 255, 0.28)'], [1, 'rgba(0, 0, 0, 0)']], radius * 1.05, radius * 0.95);
+  const spot = (x, y, w, h, turn, alpha) => {
+    context.save();
+    context.translate(x, y);
+    context.rotate(turn);
+    context.scale(w, h);
+    const paint = context.createRadialGradient(0, 0, 0, 0, 0, 1);
+    paint.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+    paint.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    context.fillStyle = paint;
+    context.fillRect(-1, -1, 2, 2);
+    context.restore();
+  };
+  spot(radius * 0.55, radius * 0.42, radius * 0.4, radius * 0.17, -0.72, 0.62);
+  spot(radius * 1.5, radius * 1.62, radius * 0.34, radius * 0.1, -0.72, 0.3);
   return canvas;
 }
 
@@ -322,7 +329,7 @@ function startPhysics() {
   const render = Render.create({
     canvas,
     engine,
-    options: { width: 1, height: 1, pixelRatio: window.devicePixelRatio, wireframes: false, background: 'transparent' },
+    options: { width: 1, height: 1, pixelRatio: Math.min(window.devicePixelRatio || 1, 2), wireframes: false, background: 'transparent' },
   });
   const runner = Runner.create();
 
@@ -741,7 +748,7 @@ function startPhysics() {
   let spriteRatio = 0;
 
   async function buildSprites() {
-    const ratio = window.devicePixelRatio || 1;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
     if (ratio === spriteRatio) return;
     spriteRatio = ratio;
     const build = ++spriteBuild;
@@ -754,7 +761,7 @@ function startPhysics() {
     projects.forEach((project, index) => {
       const image = images[index];
       next.set(project.slug, {
-        body: bodySprite(project.radius, ratio),
+        body: touch ? glassSprite(project.radius, ratio) : null,
         highlight: highlightSprite(project.radius, ratio),
         logo: image ? logoSprite(project.logo, image, 2 * project.radius * LOGO_SHARE, ratio) : null,
         label: labelSprite(project.name, ratio),
@@ -828,6 +835,8 @@ function startPhysics() {
         bubbleDiscs.data[n * 4 + 2] = radius;
         bubbleDiscs.data[n * 4 + 3] = 0;
       }
+      // On touch the glass is drawn here, with its logo: one picture, so they cannot drift apart while the page scrolls
+      if (set.body) context.drawImage(set.body, -radius, -radius, 2 * radius, 2 * radius);
       if (set.logo) {
         const half = radius * LOGO_SHARE;
         context.rotate(body.angle);

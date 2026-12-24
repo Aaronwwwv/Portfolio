@@ -1,4 +1,6 @@
 import gsap from 'gsap';
+import { touch } from './device.js';
+import { lenis } from './scroll.js';
 import { createNoise3D } from 'simplex-noise';
 import { cursorState } from './cursor.js';
 import { topo } from './topo.js';
@@ -230,7 +232,7 @@ const paths = {
 
 const EFFECTS = { sqkeys: halftone, admp: paths, rugtraak: topo };
 const opacityOf = (each) => each.opacity ?? EFFECT_OPACITY;
-const ratioFor = (each) => Math.min(window.devicePixelRatio || 1, each?.maxDpr ?? MAX_DPR);
+const ratioFor = (each) => Math.min(window.devicePixelRatio || 1, each?.maxDpr ?? MAX_DPR, touch ? 1.5 : 9);
 let ratio = 0; // pixel ratio the canvas was last sized at
 
 function resize() {
@@ -243,8 +245,20 @@ function resize() {
   Object.values(EFFECTS).forEach((each) => each.layout(width, height));
 }
 
-function tick(time) {
+// On touch the picture rests while the finger scrolls and is drawn every other frame otherwise, on a clock of its own
+// that rests with it, so nothing jumps when it goes on
+let clock = 0;
+let turn = 0;
+
+function tick(time, deltaTime) {
   if (!effect || document.hidden) return;
+  if (touch) {
+    if (lenis.isScrolling) return;
+    clock += Math.min(deltaTime, 50) / 1000;
+    turn += 1;
+    if (turn % 2) return;
+    time = clock;
+  }
   context.clearRect(0, 0, width, height);
   context.save();
   effect.draw(time);
@@ -260,7 +274,7 @@ function setTheme(theme) {
     if (!effect) gsap.ticker.add(tick);
     effect = next;
     if (ratioFor(effect) !== ratio) resize(); // the contour lines draw at a lower pixel ratio
-    effect.start(gsap.ticker.time);
+    effect.start(touch ? clock : gsap.ticker.time);
     canvas.style.opacity = String(opacityOf(effect));
   } else {
     // The last frame fades with the canvas, then the loop lets go of it.
