@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { touch } from './device.js';
 
 // The page opens as one full-bleed grainy gradient. As the home page scrolls, the picture shrinks into a rounded window
 // with a margin of paper around it, the way a shrinking hero does; on the other pages it is already the small window.
@@ -21,6 +22,7 @@ let shiftY = 0;
 let shiftScroll = 0;
 
 const target = () => {
+  if (touch) return 0; // the picture stays full screen: a window shrinking behind the finger reads as shaking
   if (document.documentElement.dataset.page !== 'accueil') return 1;
   return Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * RANGE)));
 };
@@ -43,7 +45,7 @@ function tick(time, deltaTime) {
   value += (goal - value) * follow;
   shiftX += (pointerX - shiftX) * slow;
   shiftY += (pointerY - shiftY) * slow;
-  const scrollNow = window.scrollY / Math.max(1, window.innerHeight);
+  const scrollNow = touch ? 0 : window.scrollY / Math.max(1, window.innerHeight);
   shiftScroll += (scrollNow - shiftScroll) * slow;
   shift.x = shiftX;
   shift.y = shiftY + shiftScroll * 1.4;

@@ -1,4 +1,5 @@
 import './style.css';
+import { touch } from './device.js';
 import './scroll.js';
 // The paint blob; its ticker callback is prioritised, so it runs before the swarm's whatever the import order.
 import './cursor.js';
@@ -26,5 +27,7 @@ import './video.js';
 import './marquee.js';
 import './depth.js';
 import './magnet.js';
+import './still-glass.js';
 
-initSwarm();
+// The letters made of particles follow the page by script: on touch the titles are plain text instead
+if (!touch) initSwarm();

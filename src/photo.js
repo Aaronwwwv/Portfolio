@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { touch } from './device.js';
 import { lenis } from './scroll.js';
 
 // Shrinking hero of the detail pages: the photo opens edge to edge, then draws in from the sides and rounds its corners
@@ -7,7 +8,7 @@ const heroes = [...document.querySelectorAll('.photo-hero')];
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll('.photo-hero img, .photo img').forEach((img) => img.addEventListener('error', () => img.closest('figure').classList.add('no-photo')));
 
-if (heroes.length && !reducedMotion) {
+if (heroes.length && !reducedMotion && !touch) {
   let last = -1;
   gsap.ticker.add(() => {
     const hero = heroes.find((element) => element.offsetWidth);
