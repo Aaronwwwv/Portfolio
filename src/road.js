@@ -69,7 +69,7 @@ if (root && !reducedMotion && (!touch || timelines)) {
     stops.forEach((stop) => {
       stop.w = stop.element.offsetWidth;
       stop.h = stop.element.offsetHeight;
-      stop.side = stop.index === last || narrow ? 0 : (stop.index % 2 ? 1 : -1) * Math.min(430, screenW * 0.3);
+      stop.side = stop.index === last || narrow || touch ? 0 : (stop.index % 2 ? 1 : -1) * Math.min(430, screenW * 0.3);
     });
     dirty = true;
     if (touch) film();
