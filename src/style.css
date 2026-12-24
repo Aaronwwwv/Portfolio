@@ -781,3 +781,11 @@ html.touch:not([data-sky="sunset"]) .hero .roll { color: #EDD6A2; }
 html.touch .fan-card { background: linear-gradient(160deg, rgba(34, 34, 48, 0.76), rgba(12, 13, 22, 0.8) 55%, rgba(24, 25, 38, 0.76)); }
 html.touch .contact-pills .pill, html.touch .reach .pill { background: rgba(16, 17, 27, 0.8); }
 html.touch .hero .roll { font-weight: 600; }
+/* A phone with its address bar out is short: the opening keeps its cards clear of the menu */
+@media (max-width: 760px) {
+  html.touch .hero { box-sizing: border-box; min-height: 0; padding-top: clamp(24px, 9svh, 110px); margin-top: calc(var(--page-top) * -1); padding-bottom: 0; }
+  html.touch .fan { margin-bottom: 116px; }
+}
+@media (max-height: 560px) { html.touch .road.on .entry-photo { display: none; } }
+@media (max-width: 760px) and (max-height: 600px) { html.touch .hero .roll { display: none; } }
+@media (max-width: 760px) and (max-height: 600px) { html.touch .hero { padding-top: 22px; gap: 10px; } html.touch .hero h1 { font-size: 34px; } html.touch .hero .lede { font-size: 24px; } }
