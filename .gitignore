@@ -6,3 +6,15 @@ screenshots/
 .claude/
 skills-lock.json
 /pro/
+# Pages written by scripts/ at build time
+/index.html
+/rugtraak/
+/cointegration/
+/sqkeys/
+/admp/
+/mercor/
+/auxiga/
+/tutorat/
+/kasetsart/
+/esilv/
+/bac/

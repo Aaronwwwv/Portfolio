@@ -1,12 +1,10 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { defineConfig } from 'vite';
-import './scripts/pro.mjs'; // writes the pages of /pro/ first, however the build is started
+import { folders } from './scripts/pages.mjs'; // writes the pages of the site first, however the build is started
+import './scripts/pro.mjs'; // and those of the white version
 
-// The site and its white version, one entry per page (scripts/pro.mjs writes the pages of /pro/)
-const input = { main: 'index.html' };
-if (existsSync('pro')) {
-  input.pro = 'pro/index.html';
-  readdirSync('pro', { withFileTypes: true }).filter((entry) => entry.isDirectory()).forEach(({ name }) => { input[`pro-${name}`] = `pro/${name}/index.html`; });
-}
+const input = { main: 'index.html', pro: 'pro/index.html' };
+folders.forEach((name) => { input[name] = `${name}/index.html`; });
+readdirSync('pro', { withFileTypes: true }).filter((entry) => entry.isDirectory()).forEach(({ name }) => { input[`pro-${name}`] = `pro/${name}/index.html`; });
 
 export default defineConfig({ appType: 'mpa', build: { rollupOptions: { input } } });

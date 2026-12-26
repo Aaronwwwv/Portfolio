@@ -1,9 +1,9 @@
-// Builds the white version (/pro/) from index.html: the texts live in one place only. Writes pro/**/index.html, which
+// Builds the white version (/pro/) from content/site.html: the texts live in one place only. Writes pro/**/index.html, which
 // Vite then bundles like any other page. Run by "npm run build" and "npm run dev".
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { parse } from 'node-html-parser';
 
-const source = parse(readFileSync('index.html', 'utf8'), { comment: false });
+const source = parse(readFileSync('content/site.html', 'utf8'), { comment: false });
 
 // The sheets of the home page, front to back. "at": place in the room, in shares of the screen, never a regular grid.
 const SHEETS = [
@@ -69,7 +69,7 @@ ${content}
 </main>
 <footer class="contact" id="contact">
 <div><h2>Contact</h2><a class="mail" href="mailto:dinguirardaaron@gmail.com">dinguirardaaron@gmail.com</a>
-<p><a href="https://www.linkedin.com/in/aaron-dinguirard-2a9785258" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/Aaronwwwv" target="_blank" rel="noopener">GitHub</a><a href="/">Version animée du site</a></p></div>
+<p><a href="https://www.linkedin.com/in/aaron-dinguirard-2a9785258" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/Aaronwwwv" target="_blank" rel="noopener">GitHub</a><a href="/">Site principal</a></p></div>
 <img src="/src/assets/aaron-debout.webp" alt="" loading="lazy" decoding="async">
 </footer>
 </body>
