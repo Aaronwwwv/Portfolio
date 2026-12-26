@@ -20,7 +20,7 @@ const CITY = {
     ? '<a href="https://commons.wikimedia.org/wiki/File:Aerial_views_of_Downtown_Manhattan,_New_York_City,_USA_at_night_including_Battery_Park,_Freedom_Tower,_Wall_Street,_The_Oculus,_West_Side_Highway_and_Hudson_River.webm" target="_blank" rel="noopener">Manhattan, extrait : the Dronalist, CC BY 3.0</a>'
     : '<a href="https://commons.wikimedia.org/wiki/File:20211213_170421_Manhattan_at_December_Dusk.jpg" target="_blank" rel="noopener">Manhattan : Roamm999, CC BY-SA 4.0</a>',
 };
-const city = `<div class="city" aria-hidden="true"><img src="${CITY.image}" alt="" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">${film ? '<video muted loop playsinline preload="none" disablepictureinpicture data-wide="/video/ville.mp4" data-tall="/video/ville-haut.mp4"></video>' : ''}</div>`;
+const city = `<div class="city" aria-hidden="true"><picture>${film ? '<source media="(orientation: portrait)" srcset="/video/ville-haut.webp">' : ''}<img src="${CITY.image}" alt="" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></picture>${film ? '<video muted loop playsinline preload="none" disablepictureinpicture data-wide="/video/ville.mp4" data-tall="/video/ville-haut.mp4"></video>' : ''}</div>`;
 
 const works = source.querySelectorAll('.detail-page').map((section) => {
   const slug = section.id.replace(/^(projet|exp)-/, '');

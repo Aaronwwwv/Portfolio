@@ -73,7 +73,7 @@ h2 { font-size: clamp(32px, 4.6vw, 80px); }
 .still, .still img { width: 100%; height: 100%; }
 .still img { object-fit: cover; }
 .plan .still, .work > header .still { position: absolute; inset: 0; }
-.plan::after, .work > header::after { content: ""; position: absolute; inset: 0; background: linear-gradient(80deg, rgba(6, 8, 12, 0.72), rgba(6, 8, 12, 0.5) 50%, rgba(6, 8, 12, 0) 86%), linear-gradient(transparent 26%, rgba(6, 8, 12, 0.6) 52%, rgba(6, 8, 12, 0.92) 88%); }
+.plan::after, .work > header::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 55%, rgba(6, 8, 12, 0.7)); }
 .shot-rugtraak .still img { object-position: 16% 50%; }
 .words { position: absolute; z-index: 1; left: var(--edge); right: var(--edge); bottom: clamp(118px, 15svh, 150px); }
 .shot h3 { font-size: clamp(38px, 7.2vw, 132px); line-height: 0.96; letter-spacing: -0.04em; font-stretch: 125%; }
@@ -95,7 +95,7 @@ h2 { font-size: clamp(32px, 4.6vw, 80px); }
 .others .when { color: var(--gold); font-size: 16px; }
 
 /* ---------- The end: the city again ---------- */
-.closing { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 100vh; min-height: 100svh; padding: 120px var(--edge) 150px; background: linear-gradient(var(--night), rgba(6, 8, 12, 0.62) 26%, rgba(6, 8, 12, 0.62) 70%, rgba(6, 8, 12, 0.92)); overflow: hidden; }
+.closing { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 100vh; min-height: 100svh; padding: 120px var(--edge) 150px; background: linear-gradient(var(--night), rgba(6, 8, 12, 0.74) 26%, rgba(6, 8, 12, 0.72) 66%, rgba(6, 8, 12, 0.9)); overflow: hidden; }
 .mail { display: block; margin-top: 26px; font-size: clamp(20px, 4.4vw, 80px); text-decoration: none; }
 .mail:hover, .links a:hover { text-decoration: underline; text-decoration-color: var(--gold); }
 .links { display: flex; gap: 32px; margin-top: 22px; font-size: 20px; }
@@ -180,7 +180,7 @@ h2 { font-size: clamp(32px, 4.6vw, 80px); }
   .jobs .when { text-align: left; }
   .who, .jobs .when { font-size: 16px; line-height: 1.35; }
   .others ul, .film { grid-template-columns: minmax(0, 1fr); }
-  .plan::after, .work > header::after { background: linear-gradient(rgba(6, 8, 12, 0.15), transparent 26%, rgba(6, 8, 12, 0.8) 54%, rgba(6, 8, 12, 0.94) 80%); }
+  .plan::after, .work > header::after { background: linear-gradient(transparent 55%, rgba(6, 8, 12, 0.7)); }
   .work > header { height: 68svh; }
   .read, .bars { margin-left: 0; }
   .figures { grid-template-columns: 1fr 1fr; }
@@ -196,10 +196,10 @@ h2 { font-size: clamp(32px, 4.6vw, 80px); }
 @media (max-height: 560px) { .degrees .frame { aspect-ratio: 16 / 9; } .standing { height: 60svh; } }
 
 /* The shade under a title belongs to the title: however many lines it takes, it is covered from top to bottom */
-.words::before { content: ""; position: absolute; z-index: -1; inset: -130px calc(var(--edge) * -1) -160px; background: linear-gradient(transparent, rgba(6, 8, 12, 0.8) 120px, rgba(6, 8, 12, 0.86)); -webkit-mask-image: linear-gradient(90deg, #000 76%, transparent); mask-image: linear-gradient(90deg, #000 76%, transparent); }
+.words::before { content: ""; position: absolute; z-index: -1; inset: -130px calc(var(--edge) * -1) -160px; background: linear-gradient(transparent, rgba(6, 8, 12, 0.8) 130px, rgba(6, 8, 12, 0.84)); -webkit-mask-image: linear-gradient(90deg, #000 var(--reach, 48%), transparent calc(var(--reach, 48%) + 34%)); mask-image: linear-gradient(90deg, #000 var(--reach, 48%), transparent calc(var(--reach, 48%) + 34%)); }
 @media (max-width: 800px) {
   .words::before { -webkit-mask-image: none; mask-image: none; }
-  .opening { background: linear-gradient(rgba(6, 8, 12, 0.76), rgba(6, 8, 12, 0.74) 46%, rgba(6, 8, 12, 0.12) 68%, rgba(6, 8, 12, 0.5)); }
+  .opening { background: linear-gradient(rgba(6, 8, 12, 0.7), rgba(6, 8, 12, 0.84) 24%, rgba(6, 8, 12, 0.84) 42%, rgba(6, 8, 12, 0.1) 66%, rgba(6, 8, 12, 0.45)); }
   .closing { background: linear-gradient(var(--night), rgba(6, 8, 12, 0.74) 22%, rgba(6, 8, 12, 0.74) 48%, rgba(6, 8, 12, 0.35) 66%, rgba(6, 8, 12, 0.9)); }
 }
 @media (max-width: 800px) { .shot-rugtraak .still img, .work-rugtraak .still img { object-position: 28% 50%; } }
@@ -212,3 +212,5 @@ h2 { font-size: clamp(32px, 4.6vw, 80px); }
   .go { margin-top: 12px; }
   .words { bottom: 92px; }
 }
+.work .words { --reach: 100%; }
+.shot-cointegration .words { --reach: 60%; }
