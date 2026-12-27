@@ -52,6 +52,11 @@ const picture = ({ img, alt }, eager) => (img.includes('width=')
   ? `<img src="${at(img, 1280)}" srcset="${at(img, 960)} 960w, ${at(img, 1280)} 1280w, ${at(img, 1920)} 1920w" sizes="100vw" alt="${alt}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`
   : `<img src="${img}" alt="${alt}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`);
 
+// The themes, along the arc of the button: name, and the two colours of its bubble
+const THEMES = [['nuit', 'Nuit dorée', '#ecc06c', '#0a0c12'], ['bleu', 'Bleu nuit', '#9cc8ff', '#0a2a66'], ['crepuscule', 'Crépuscule', '#ffb08a', '#5a2a63'], ['blanc', 'Blanc', '#ffffff', '#c9ccd2']];
+const themes = `<div class="themes"><div class="fan" id="themes" role="group" aria-label="Thèmes">${THEMES.map(([id, name, a, b], i) => `<button type="button" class="bubble" data-theme="${id}" aria-label="${name}" title="${name}" style="--i: ${i}; --a: ${a}; --b: ${b}"></button>`).join('')}</div><button type="button" class="toggle glass" aria-label="Changer de thème" aria-expanded="false" aria-controls="themes"><span></span></button></div>`;
+const RESTORE = "<script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>";
+
 const menu = (here) => `<nav class="menu glass" aria-label="Navigation">${[['accueil', 'Accueil'], ['parcours', 'Moi'], ['projets', 'Projets'], ['contact', 'Contact']].map(([id, label]) => `<a href="/${id === 'accueil' ? '' : `#${id}`}" data-section="${id}"${here === id ? ' aria-current="true"' : ''}><span>${label}</span></a>`).join('')}</nav>`;
 
 const shell = ({ title, description, content, here, home, path }) => `<!doctype html>
@@ -60,7 +65,7 @@ const shell = ({ title, description, content, here, home, path }) => `<!doctype 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#06080c">
-${home ? REDIRECT : ''}
+${home ? REDIRECT : ''}${RESTORE}
 <title>${title}</title>
 <meta name="description" content="${description}">
 <meta property="og:type" content="website">
@@ -77,6 +82,7 @@ ${home ? REDIRECT : ''}
 <a class="skip" href="#contenu">Aller au contenu</a>
 ${content}
 ${menu(here)}
+${themes}
 </body>
 </html>
 `;
@@ -136,7 +142,7 @@ ${small}
 <a class="mail" href="mailto:dinguirardaaron@gmail.com">dinguirardaaron@gmail.com</a>
 <p class="links"><a href="https://www.linkedin.com/in/aaron-dinguirard-2a9785258" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/Aaronwwwv" target="_blank" rel="noopener">GitHub</a></p>
 <img class="standing" src="/src/assets/aaron-debout.webp" alt="" width="460" height="907" loading="lazy" decoding="async">
-<p class="credit">${CITY.credit}</p>
+<p class="credit">${CITY.credit}<a class="dusk" href="https://commons.wikimedia.org/wiki/File:20211213_170421_Manhattan_at_December_Dusk.jpg" target="_blank" rel="noopener">Manhattan au crépuscule : Roamm999, CC BY-SA 4.0</a></p>
 </section>
 </main>` }));
 

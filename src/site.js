@@ -7,19 +7,20 @@ const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* The film: chosen for the shape of the screen, silent, and stopped whenever the city is hidden behind the page */
 const film = document.querySelector('.city video');
 if (film && !calm && !navigator.connection?.saveData) {
-  const open = new Set();
+  const seen = new Set();
   const play = () => {
-    if (!open.size || document.hidden) { film.pause(); return; }
+    if (!seen.size || document.hidden || document.documentElement.dataset.theme === 'crepuscule') { film.pause(); return; }
     if (!film.src) film.src = window.innerWidth < window.innerHeight ? film.dataset.tall : film.dataset.wide;
     film.play().catch(() => {}); // refused (battery saver): the still picture stays
   };
   film.addEventListener('playing', () => film.classList.add('on'), { once: true });
   const watcher = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => (entry.isIntersecting ? open.add(entry.target) : open.delete(entry.target)));
+    entries.forEach((entry) => (entry.isIntersecting ? seen.add(entry.target) : seen.delete(entry.target)));
     play();
   });
   document.querySelectorAll('.opening, .closing').forEach((section) => watcher.observe(section));
   document.addEventListener('visibilitychange', play);
+  document.addEventListener('themechange', play); // the dusk has a photograph of its own
 }
 
 /* Menu: the section crossing the middle of the screen */
@@ -49,3 +50,25 @@ if (avatar && !calm && window.matchMedia('(hover: hover) and (pointer: fine)').m
   avatar.addEventListener('pointerenter', () => avatar.classList.add('is-grinning'));
   avatar.addEventListener('pointerleave', () => avatar.classList.remove('is-grinning'));
 }
+
+/* Themes: the bubble opens the others along an arc; the choice is remembered on this device */
+const themes = document.querySelector('.themes');
+const toggle = themes.querySelector('.toggle');
+const bubbles = [...themes.querySelectorAll('.bubble')];
+const current = () => document.documentElement.dataset.theme || 'nuit';
+const mark = () => {
+  bubbles.forEach((bubble) => bubble.setAttribute('aria-pressed', String(bubble.dataset.theme === current())));
+  document.dispatchEvent(new Event('themechange'));
+};
+const open = (on) => { themes.classList.toggle('open', on); toggle.setAttribute('aria-expanded', String(on)); };
+toggle.addEventListener('click', () => open(!themes.classList.contains('open')));
+bubbles.forEach((bubble) => bubble.addEventListener('click', () => {
+  document.documentElement.dataset.theme = bubble.dataset.theme;
+  try { localStorage.setItem('theme', bubble.dataset.theme); } catch { /* private window: the choice lasts for this page */ }
+  mark();
+  open(false);
+  toggle.focus({ preventScroll: true });
+}));
+document.addEventListener('pointerdown', (event) => { if (!themes.contains(event.target)) open(false); });
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && themes.classList.contains('open')) { open(false); toggle.focus(); } });
+mark();
