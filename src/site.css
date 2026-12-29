@@ -120,7 +120,7 @@ h2 { font-size: clamp(32px, 4.6vw, 80px); }
 .figures dd { font-size: clamp(30px, 2.8vw, 50px); font-weight: 700; font-stretch: 112%; letter-spacing: -0.03em; line-height: 1.1; }
 .figures dd small { font-size: 17px; font-weight: 400; font-stretch: 100%; letter-spacing: 0; color: var(--soft); }
 .figures dt { margin-top: 6px; color: var(--soft); font-size: 16px; line-height: 1.35; }
-.read { max-width: calc(70ch + 2 * var(--edge)); padding: clamp(40px, 5vw, 88px) var(--edge) 0; margin-left: clamp(0px, 16vw, 300px); }
+.read { font-size: clamp(18px, 1.22vw, 23px); }
 .read h3, .film h3 { margin-top: 48px; font-size: clamp(24px, 2vw, 34px); font-stretch: 110%; letter-spacing: -0.02em; line-height: 1.12; }
 .read h3:first-child { margin-top: 0; }
 .read p { margin-top: 14px; color: var(--text); }
@@ -128,7 +128,7 @@ h2 { font-size: clamp(32px, 4.6vw, 80px); }
 .status-row { display: grid; grid-template-columns: 120px 1fr; gap: 16px; }
 .status-row p { margin-top: 0; }
 .chip { color: var(--gold); font-weight: 650; }
-.bars { max-width: 1100px; padding: clamp(56px, 6vw, 100px) var(--edge) 0; margin-left: clamp(0px, 16vw, 300px); }
+.bars { padding: clamp(56px, 6vw, 100px) var(--edge) 0; }
 .bars figcaption { margin-bottom: 20px; font-size: 22px; font-weight: 650; font-stretch: 108%; }
 .bars div { display: grid; grid-template-columns: 170px 1fr 74px; gap: 16px; align-items: center; min-height: 38px; }
 .bars i { height: 18px; }
@@ -137,8 +137,8 @@ h2 { font-size: clamp(32px, 4.6vw, 80px); }
 .bars p { margin-top: 16px; color: var(--soft); }
 .photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: clamp(20px, 2.6vw, 48px); padding: clamp(56px, 6vw, 100px) var(--edge) 0; }
 .photos img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
-.photos figcaption { margin-top: 10px; color: var(--soft); font-size: 14px; }
-.work .credit { padding: clamp(48px, 5vw, 80px) var(--edge) 0; }
+.photos figure { position: relative; overflow: hidden; border-radius: 26px; }
+.photos figcaption { position: absolute; inset: auto 0 0; padding: 54px 22px 16px; background: linear-gradient(transparent, rgba(6, 8, 12, 0.84) 46px); color: #f4f0e8; font-size: 14px; line-height: 1.35; }
 .film { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 72px); align-items: center; padding: clamp(64px, 8vw, 130px) var(--edge) 0; }
 .film h3 { margin: 0; }
 .film p { margin-top: 14px; color: var(--text); }
@@ -183,7 +183,6 @@ h2 { font-size: clamp(32px, 4.6vw, 80px); }
   .others ul, .film { grid-template-columns: minmax(0, 1fr); }
   .plan::after, .work > header::after { background: linear-gradient(transparent 55%, rgba(6, 8, 12, 0.7)); }
   .work > header { height: 68svh; }
-  .read, .bars { margin-left: 0; }
   .figures { grid-template-columns: 1fr 1fr; }
   .status-row { grid-template-columns: 1fr; gap: 2px; }
   .bars div { grid-template-columns: 118px 1fr 62px; gap: 10px; font-size: 15px; }
@@ -245,8 +244,125 @@ html[data-theme="crepuscule"] .credit .dusk ~ a, html[data-theme="crepuscule"] .
 
 /* White: the paper and its text change; what is written on a picture stays light */
 html[data-theme="blanc"] { --fill: #ecc06c; }
-html[data-theme="blanc"] .ground { --paper: #fff; --ink: #0c0d10; --soft: #4b4e55; --gold: #744d00; --text: #26282d; --rule: rgba(12, 13, 16, 0.2); color-scheme: light; }
+html[data-theme="blanc"] .ground { --paper: #fff; --ink: #0c0d10; --soft: #4b4e55; --gold: #633f00; --text: #26282d; --rule: rgba(12, 13, 16, 0.2); color-scheme: light; }
 html[data-theme="blanc"] .ground .plan, html[data-theme="blanc"] .ground .plan .words { --ink: #f4f0e8; color: var(--ink); }
 html[data-theme="blanc"] .frame { background: #e7e8ea; }
 html[data-theme="blanc"] .glass { background: rgba(6, 8, 12, 0.88); }
 html[data-theme="blanc"] .avatar { filter: none; }
+
+/* ---------- Pages of detail: the picture and its caption, the text, and what lives beside it ---------- */
+.work > header { --paper: var(--night); background: var(--paper); }
+html[data-theme="blanc"] .work > header { --paper: #fff; }
+.work > header::after { display: none; }
+.cover { position: absolute; inset: 0; overflow: hidden; border-radius: 34px; transform: scale(1.06); }
+.cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 50%, rgba(6, 8, 12, 0.6)); }
+.cover .still { position: absolute; inset: 0; }
+.work > header .words { bottom: clamp(74px, 11svh, 116px); left: calc(var(--edge) + 3vw); }
+.cover > .credit { position: absolute; z-index: 2; left: calc(var(--edge) + 3vw); right: 24px; bottom: clamp(26px, 5svh, 48px); color: #e4e1da; }
+.ground > :not(.aura) { position: relative; z-index: 1; }
+
+/* A slow light in the empty space, coloured by the theme */
+.aura { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+/* painted small and enlarged: a soft light needs no more, and it costs the page almost nothing */
+.aura i { position: absolute; width: 16vmax; height: 16vmax; will-change: transform; border-radius: 50%; background: radial-gradient(closest-side, var(--glow, color-mix(in srgb, var(--fill) 15%, transparent)), transparent); }
+.aura i:nth-child(1) { right: 6vmax; top: 22vmax; }
+.aura i:nth-child(2) { left: -8vmax; top: 52%; --glow: var(--glow-2, rgba(66, 112, 220, 0.2)); }
+.aura i:nth-child(3) { right: 0; bottom: 4vmax; }
+html[data-theme="bleu"] .aura i:nth-child(2) { --glow: rgba(120, 90, 255, 0.2); }
+html[data-theme="crepuscule"] .aura i:nth-child(2) { --glow: rgba(190, 70, 170, 0.2); }
+html[data-theme="blanc"] .aura i { --glow: rgba(236, 192, 108, 0.24); }
+html[data-theme="blanc"] .aura i:nth-child(2) { --glow: rgba(120, 160, 240, 0.2); }
+
+/* Text over half of the page; on its left a tube filled by the reading, on its right a drawing that stays in view */
+.spread { display: grid; grid-template-columns: 12px minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 clamp(28px, 4vw, 84px); padding: clamp(44px, 5vw, 92px) var(--edge) 0; }
+.tube { position: relative; border-radius: 6px; overflow: hidden; background: color-mix(in srgb, var(--ink) 9%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent); }
+.tube i { position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(90deg, color-mix(in srgb, var(--fill) 70%, #fff) 0 22%, var(--fill) 50%, color-mix(in srgb, var(--fill) 72%, #000)); transform-origin: 50% 0; }
+.tube b { position: absolute; inset: 0 2px auto; height: 90px; border-radius: 6px; background: linear-gradient(transparent, rgba(255, 255, 255, 0.75), transparent); }
+.beside { align-self: start; position: sticky; top: max(110px, calc(50svh - 17vw)); display: grid; place-items: center; }
+.drawing { width: min(100%, 68svh); height: auto; fill: none; stroke: var(--gold); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.drawing text { fill: var(--ink); stroke: none; font: 600 17px var(--face); }
+.drawing .faint { opacity: 0.28; }
+.drawing .soft { fill: var(--fill); stroke: none; opacity: 0.16; }
+.drawing .dash { stroke-dasharray: 3 9; opacity: 0.6; }
+.drawing .full { fill: var(--fill); stroke: none; }
+.drawing .second { stroke: var(--ink); }
+.drawing .draw { stroke-dasharray: 100; animation: draw 9s linear infinite; }
+@keyframes draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.drawing .slide { animation: slide 16s linear infinite; }
+@keyframes slide { to { transform: translateX(-400px); } }
+.key { animation: key 9s ease-in-out infinite; }
+.key-1 { animation-delay: -3s; }
+.key-2 { animation-delay: -6s; }
+@keyframes key { 0%, 60%, 100% { opacity: 1; } 68%, 92% { opacity: 0.22; } }
+.drawing .seal { animation: seal 3s ease-in-out infinite; }
+@keyframes seal { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+.drawing .load { fill: color-mix(in srgb, var(--fill) 26%, transparent); transform-box: fill-box; transform-origin: 50% 100%; animation: load-a 12s ease-in-out infinite; }
+.drawing .load-1 { animation-name: load-b; }
+.drawing .load-2 { animation-name: load-c; }
+.drawing .load-3 { animation-name: load-b; animation-delay: -6s; }
+.drawing .load-4 { animation-name: load-a; animation-delay: -6s; }
+@keyframes load-a { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(0.8); } }
+@keyframes load-b { 0%, 100% { transform: scaleY(0.72); } 50% { transform: scaleY(0.4); } }
+@keyframes load-c { 0%, 100% { transform: scaleY(0.5); } 50% { transform: scaleY(0.5); } 25%, 75% { transform: scaleY(0.62); } }
+.case .line { stroke-dasharray: 100; animation: case 9s ease-in-out var(--d) infinite both; }
+.case .mark { animation: mark 9s ease var(--d) infinite both; }
+@keyframes case { 0% { stroke-dashoffset: 100; } 14%, 100% { stroke-dashoffset: 0; } }
+@keyframes mark { 0%, 14% { opacity: 0; } 18%, 100% { opacity: 1; } }
+.drawing .sweep { stroke-width: 10; stroke-dasharray: 0 100; opacity: 0.55; animation: sweep 8s ease-in-out infinite; }
+@keyframes sweep { 0% { stroke-dasharray: 0 100; } 55%, 72% { stroke-dasharray: 50 100; } 80%, 100% { stroke-dasharray: 0 100; } }
+.drawing .hand { transform-origin: 200px 170px; animation: hand 8s ease-in-out infinite; }
+@keyframes hand { 0% { transform: rotate(0); } 55%, 72% { transform: rotate(180deg); } 80%, 100% { transform: rotate(360deg); } }
+.drawing .press { transform-box: fill-box; transform-origin: 50% 50%; animation: press 8s ease infinite; }
+@keyframes press { 0%, 68%, 80%, 100% { transform: scale(1); } 73% { transform: scale(0.88); } }
+.drawing .flow { stroke-width: 3; stroke-dasharray: 26 34; animation: flow 3.2s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -60; } }
+.drawing .ring { stroke-width: 9; stroke-dasharray: var(--share) 100; }
+.drawing.live .ring { animation: ring 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d) both; }
+@keyframes ring { from { stroke-dasharray: 0 100; } }
+.drawing:not(.live), .drawing:not(.live) * { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .aura i { animation: breathe 26s ease-in-out infinite alternate; }
+  .aura i:nth-child(2) { animation-duration: 34s; animation-direction: alternate-reverse; }
+  @keyframes breathe { from { transform: translate(-6vmax, -5vmax) scale(3.4); } to { transform: translate(6vmax, 7vmax) scale(4.4); } }
+  .tube b { animation: bead 4.5s ease-in infinite; }
+  @keyframes bead { from { transform: translateY(-100px); } to { transform: translateY(100svh); } }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The corners are rounded from the start, but outside the screen: stepping back brings them in */
+    .cover { animation: frame linear both; animation-duration: 1ms; animation-timeline: scroll(root); animation-range: 0 74svh; }
+    @keyframes frame { from { transform: scale(1.06); } to { transform: scale(0.9); } }
+    .cover .still img { animation: closer linear both; animation-duration: 1ms; animation-timeline: scroll(root); animation-range: 0 82svh; }
+    @keyframes closer { from { transform: scale(1); } to { transform: scale(1.12); } }
+    .spread { view-timeline: --reading block; }
+    .tube i { animation: fill linear both; animation-duration: 1ms; animation-timeline: --reading; animation-range: cover 22% cover 82%; }
+    @keyframes fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    .photos figure, .player { animation: arrive linear both; animation-duration: 1ms; animation-timeline: view(); animation-range: entry 0% cover 38%; }
+    @keyframes arrive { from { transform: scale(0.86); } to { transform: scale(1); } }
+    .photos img { animation: settle linear both; animation-duration: 1ms; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    @keyframes settle { from { transform: scale(1.18); } to { transform: scale(1); } }
+    .read h3, .read p, .read .status, .figures > div { animation: rise linear both; animation-duration: 1ms; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    @keyframes rise { from { opacity: 0.15; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+  }
+}
+.player { border-radius: 26px; }
+@supports not (animation-timeline: view()) { .cover { border-radius: 0; transform: none; } .tube i { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .cover { border-radius: 0; transform: none; } .drawing * { animation: none !important; } }
+
+@media (max-width: 800px) {
+  .cover { border-radius: 26px; }
+  .spread { grid-template-columns: 8px minmax(0, 1fr); gap: 0 20px; }
+  .beside { grid-column: 1 / 3; grid-row: 1; position: static; padding-bottom: 40px; }
+  .tube, .read { grid-row: 2; }
+  .drawing { width: min(72vw, 38svh); }
+  .cover > .credit { font-size: 13px; line-height: 1.35; }
+}
+.brief { align-self: center; padding-block: 5vh; font-size: clamp(19px, 1.5vw, 28px); }
+.brief h3 { font-size: clamp(26px, 2.6vw, 46px); }
+.read .figures { grid-template-columns: minmax(0, 1fr); padding: 0; }
+.drawing-bac text { stroke: var(--paper); stroke-width: 9; paint-order: stroke; }
+@media (prefers-reduced-motion: reduce) { .aura i { transform: scale(4); } }
+.work .words::before { left: calc((var(--edge) + 3vw) * -1); }
+.cover { background: #06080c; }
+.cover .still { inset: 0 0 3px; } /* no bright hairline under the shade when the picture is scaled */

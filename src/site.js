@@ -72,3 +72,12 @@ bubbles.forEach((bubble) => bubble.addEventListener('click', () => {
 document.addEventListener('pointerdown', (event) => { if (!themes.contains(event.target)) open(false); });
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && themes.classList.contains('open')) { open(false); toggle.focus(); } });
 mark();
+
+/* The drawing beside a text only plays while it is on screen */
+document.querySelectorAll('.drawing').forEach((drawing) => {
+  if (calm) { drawing.pauseAnimations(); return; }
+  new IntersectionObserver(([entry]) => {
+    drawing.classList.toggle('live', entry.isIntersecting);
+    if (entry.isIntersecting) drawing.unpauseAnimations(); else drawing.pauseAnimations();
+  }).observe(drawing);
+});
