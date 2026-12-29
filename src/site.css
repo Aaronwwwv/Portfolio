@@ -333,8 +333,6 @@ html[data-theme="blanc"] .aura i:nth-child(2) { --glow: rgba(120, 160, 240, 0.2)
     /* The corners are rounded from the start, but outside the screen: stepping back brings them in */
     .cover { animation: frame linear both; animation-duration: 1ms; animation-timeline: scroll(root); animation-range: 0 74svh; }
     @keyframes frame { from { transform: scale(1.06); } to { transform: scale(0.9); } }
-    .cover .still img { animation: closer linear both; animation-duration: 1ms; animation-timeline: scroll(root); animation-range: 0 82svh; }
-    @keyframes closer { from { transform: scale(1); } to { transform: scale(1.12); } }
     .spread { view-timeline: --reading block; }
     .tube i { animation: fill linear both; animation-duration: 1ms; animation-timeline: --reading; animation-range: cover 22% cover 82%; }
     @keyframes fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
@@ -365,4 +363,3 @@ html[data-theme="blanc"] .aura i:nth-child(2) { --glow: rgba(120, 160, 240, 0.2)
 @media (prefers-reduced-motion: reduce) { .aura i { transform: scale(4); } }
 .work .words::before { left: calc((var(--edge) + 3vw) * -1); }
 .cover { background: #06080c; }
-.cover .still { inset: 0 0 3px; overflow: hidden; } /* no bright hairline under the shade when the picture is scaled */
