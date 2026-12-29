@@ -364,3 +364,5 @@ html[data-theme="blanc"] .aura i:nth-child(2) { --glow: rgba(120, 160, 240, 0.2)
 .drawing-bac text { stroke: var(--paper); stroke-width: 9; paint-order: stroke; }
 @media (prefers-reduced-motion: reduce) { .aura i { transform: scale(4); } }
 .work .words::before { left: calc((var(--edge) + 3vw) * -1); }
+.cover { background: #06080c; }
+.cover .still { inset: 0 0 3px; } /* no bright hairline under the shade when the picture is scaled */
