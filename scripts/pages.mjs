@@ -2,6 +2,7 @@
 // project, job and degree. Vite then bundles them. Run by vite.config.js.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parse } from 'node-html-parser';
+import { drawing } from './drawings.mjs';
 
 const source = parse(readFileSync('content/site.html', 'utf8'), { comment: false });
 const text = (node) => node.text.replace(/\s+/g, ' ').trim();
@@ -161,17 +162,22 @@ works.forEach((each) => {
   const section = each.project ? 'projets' : 'parcours';
   write(each.slug, shell({ title: `${each.title}, Aaron Dinguirard`, description: each.meta.join(', ').replace(/"/g, ''), here: section, path: `/${each.slug}/`, content: `<a class="back glass" href="/#${section}"><span>Retour</span></a>
 <main id="contenu" class="work work-${each.slug}">
-<header><div class="still" style="view-transition-name: photo-${each.slug}">${picture(each, true)}</div>
-<div class="words"><h1>${each.title}</h1><p class="when">${each.meta.join(', ')}</p>${each.cta}</div></header>
+<header><div class="cover"><div class="still" style="view-transition-name: photo-${each.slug}">${picture(each, true)}</div>
+<div class="words"><h1>${each.title}</h1><p class="when">${each.meta.join(', ')}</p>${each.cta}</div>
+${each.credit ? `<p class="credit">${each.credit}</p>` : ''}</div></header>
 <div class="ground">
-${each.ledger ? `<dl class="figures" aria-label="Chiffres">${each.ledger}</dl>` : ''}
-<div class="read">
-${each.body}
+<div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
+${each.ledger && each.body ? `<dl class="figures" aria-label="Chiffres">${each.ledger}</dl>` : ''}
+<div class="spread">
+<div class="tube" aria-hidden="true"><i></i><b></b></div>
+<div class="read${each.body.length < 700 ? ' brief' : ''}">
+${each.body || `<dl class="figures" aria-label="Chiffres">${each.ledger}</dl>`}
+</div>
+<div class="beside">${drawing(each.slug)}</div>
 </div>
 ${each.chart ? bars(each.chart) : ''}
 ${each.photos ? `<div class="photos">${each.photos}</div>` : ''}
 ${each.registry ? `<section class="film">${each.registry.player}<div>${each.registry.text}</div></section>` : ''}
-${each.credit ? `<p class="credit">${each.credit}</p>` : ''}
 <a class="next" href="/${next.slug}/"><span>À suivre</span><strong>${next.title}</strong></a>
 </div>
 </main>` }));
