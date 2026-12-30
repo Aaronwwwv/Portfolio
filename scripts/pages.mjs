@@ -90,7 +90,7 @@ ${themes}
 const write = (path, html) => { mkdirSync(path || '.', { recursive: true }); writeFileSync(`${path || '.'}/index.html`, html); };
 
 /* Home */
-const degrees = source.querySelectorAll('.road .entry').reverse().map((entry) => {
+const degrees = source.querySelectorAll('.road .entry').map((entry) => {
   const link = entry.querySelector('a');
   const slug = link.getAttribute('href').split('/')[1];
   return `<li><a class="frame" href="/${slug}/" tabindex="-1" aria-hidden="true" style="view-transition-name: photo-${slug}">${picture({ ...work(slug), alt: '' }).replace('sizes="100vw"', 'sizes="(max-width: 800px) 90vw, 32vw"')}</a><h3><a href="/${slug}/">${link.innerHTML.trim()}</a></h3><p class="when">${text(entry.querySelector('.meta')).split(' · ').join(', ')}</p>${entry.querySelectorAll('li').map((li) => `<p>${li.innerHTML.trim()}</p>`).join('')}</li>`;
@@ -155,7 +155,7 @@ const bars = (label) => {
 };
 
 /* One page per project, job and degree */
-const PATHS = [ORDER, ['mercor', 'auxiga', 'tutorat'], ['kasetsart', 'esilv', 'bac']];
+const PATHS = [ORDER, ['mercor', 'auxiga', 'tutorat'], ['bac', 'kasetsart', 'esilv']];
 works.forEach((each) => {
   const row = PATHS.find((slugs) => slugs.includes(each.slug));
   const next = work(row[(row.indexOf(each.slug) + 1) % row.length]);
@@ -164,7 +164,7 @@ works.forEach((each) => {
 <main id="contenu" class="work work-${each.slug}">
 <header><div class="cover"><div class="still" style="view-transition-name: photo-${each.slug}">${picture(each, true)}</div>
 <div class="words"><h1>${each.title}</h1><p class="when">${each.meta.join(', ')}</p>${each.cta}</div>
-${each.credit ? `<p class="credit">${each.credit}</p>` : ''}</div></header>
+${each.credit ? `<p class="credit">${each.credit}</p>` : ''}<i class="corner"></i><i class="corner"></i><i class="corner"></i><i class="corner"></i></div></header>
 <div class="ground">
 <div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
 ${each.ledger && each.body ? `<dl class="figures" aria-label="Chiffres">${each.ledger}</dl>` : ''}
@@ -178,7 +178,7 @@ ${each.body || `<dl class="figures" aria-label="Chiffres">${each.ledger}</dl>`}
 ${each.chart ? bars(each.chart) : ''}
 ${each.photos ? `<div class="photos">${each.photos}</div>` : ''}
 ${each.registry ? `<section class="film">${each.registry.player}<div>${each.registry.text}</div></section>` : ''}
-<a class="next" href="/${next.slug}/"><span>À suivre</span><strong>${next.title}</strong></a>
+<a class="next" href="/${next.slug}/"><span>Voir aussi</span><strong>${next.title}</strong></a>
 </div>
 </main>` }));
 });

@@ -1,5 +1,5 @@
 // Liquid glass for the two things that never scroll, the menu and the way back. The lens is redrawn by the browser every
-// time something passes behind it, so a device that cannot keep up loses it for good and keeps the tinted pill.
+// time something passes behind it, so a device that cannot keep up loses it for good. With a mouse the pill is clear, lens or not; on a phone it keeps a tint.
 const MARGIN = 34; // px the lens layer reaches past the element: more than the largest shift
 const BEND = 40;   // px, full scale of the displacement (half of it is the largest shift)
 const SPLIT = 0.13; // how far red and blue stray from green: the chromatic fringe
@@ -79,7 +79,7 @@ function glass(el) {
 light = chromium && !matchMedia('(pointer: coarse)').matches; // on a phone, the tint alone
 const panes = document.querySelectorAll('.glass');
 panes.forEach(glass);
-panes.forEach((pane) => pane.classList.toggle('clear', light));
+panes.forEach((pane) => pane.classList.toggle('clear', !matchMedia('(pointer: coarse)').matches));
 if (light) {
   let last = 0; let mean = 16; let slow = 0; let until = 0;
   const judge = (now) => {
@@ -87,7 +87,7 @@ if (light) {
     if (gap < 200) { mean += (gap - mean) * 0.08; slow = mean > 24 ? slow + 1 : 0; }
     if (slow > 30) {
       light = false;
-      panes.forEach((pane) => { pane.querySelector(':scope > .bend')?.remove(); pane.classList.remove('clear'); });
+      panes.forEach((pane) => { pane.querySelector(':scope > .bend')?.remove(); });
       return;
     }
     if (now < until) requestAnimationFrame(judge); else until = 0;
