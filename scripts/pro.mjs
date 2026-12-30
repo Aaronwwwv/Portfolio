@@ -88,7 +88,7 @@ const jobs = source.querySelectorAll('.exp-link').map((link) => {
   const slug = link.getAttribute('href').split('/')[1];
   return row(link.querySelector('.exp-date').text.trim(), slug, link.querySelector('.exp-title').text.trim(), { mercor: 'Mercor', auxiga: 'Auxiga', tutorat: 'Indépendant' }[slug]);
 }).join('\n');
-const studies = [...source.querySelectorAll('.road .entry')].reverse().map((entry) => {
+const studies = [...source.querySelectorAll('.road .entry')].map((entry) => {
   const link = entry.querySelector('a');
   const [when, where] = entry.querySelector('.meta').text.split(' · ');
   return row(when.trim(), link.getAttribute('href').split('/')[1], link.innerHTML.trim(), where.trim());

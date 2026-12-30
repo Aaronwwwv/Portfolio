@@ -1,5 +1,6 @@
 import './glass.js';
 import './video.js';
+import { liquid } from './liquid.js';
 
 // Nothing here follows the scroll: the page, its pinned shots and their dimming belong to the browser.
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -25,12 +26,19 @@ if (film && !calm && !navigator.connection?.saveData) {
 
 /* Menu: the section crossing the middle of the screen */
 const links = [...document.querySelectorAll('.menu a')];
+const flow = liquid(document.querySelector('.menu'), calm);
+const select = (id) => { links.forEach((link) => { if (link.dataset.section === id) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current'); }); flow(); };
+let bound = ''; // a click sends the drop straight to its item, whatever the page crosses on the way
 if (document.querySelector('.opening')) {
   const spy = new IntersectionObserver((entries) => entries.forEach((entry) => {
     if (!entry.isIntersecting) return;
-    links.forEach((link) => { if (link.dataset.section === entry.target.id) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current'); });
+    if (bound && bound !== entry.target.id) return;
+    select(entry.target.id);
   }), { rootMargin: '-50% 0px -50% 0px' });
   document.querySelectorAll('main section[id]').forEach((section) => spy.observe(section));
+  const free = () => { bound = ''; };
+  links.forEach((link) => link.addEventListener('click', () => { bound = link.dataset.section; select(bound); }));
+  ['scrollend', 'wheel', 'touchmove'].forEach((name) => addEventListener(name, free, { passive: true }));
   links[0].addEventListener('click', (event) => { event.preventDefault(); window.history.replaceState(null, '', '/'); window.scrollTo({ top: 0 }); });
 }
 
@@ -73,11 +81,23 @@ document.addEventListener('pointerdown', (event) => { if (!themes.contains(event
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && themes.classList.contains('open')) { open(false); toggle.focus(); } });
 mark();
 
-/* The drawing beside a text only plays while it is on screen */
-document.querySelectorAll('.drawing').forEach((drawing) => {
-  if (calm) { drawing.pauseAnimations(); return; }
-  new IntersectionObserver(([entry]) => {
-    drawing.classList.toggle('live', entry.isIntersecting);
-    if (entry.isIntersecting) drawing.unpauseAnimations(); else drawing.pauseAnimations();
-  }).observe(drawing);
+/* The pixel drawing beside a text */
+const canvas = document.querySelector('.drawing');
+if (canvas) import('./pixels.js').then(({ play }) => play(canvas, calm));
+
+/* White theme: what the glass is over decides whether its label is dark or light */
+const LIT = '.ground', SHADED = '.frame, .ground .plan, .photos figure, .player';
+document.querySelectorAll('.glass').forEach((pane) => {
+  let watcher;
+  const watch = () => {
+    watcher?.disconnect();
+    const box = pane.getBoundingClientRect(), y = Math.round(box.top + box.height / 2), over = new Set();
+    watcher = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => (entry.isIntersecting ? over.add(entry.target) : over.delete(entry.target)));
+      const on = [...over];
+      pane.classList.toggle('on-paper', on.some((node) => node.matches(LIT)) && !on.some((node) => node.matches(SHADED)));
+    }, { rootMargin: `${-y}px ${Math.ceil(box.right - document.documentElement.clientWidth)}px ${y + 1 - innerHeight}px ${-Math.floor(box.left)}px` });
+    document.querySelectorAll(`${LIT}, ${SHADED}`).forEach((node) => watcher.observe(node));
+  };
+  watch(); addEventListener('resize', watch);
 });

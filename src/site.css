@@ -106,7 +106,7 @@ h2 { font-size: clamp(32px, 4.6vw, 80px); }
 .dusk { display: none; }
 
 /* ---------- A project, a job, a degree ---------- */
-.work > header { position: relative; height: 82vh; height: 82svh; min-height: 420px; overflow: hidden; }
+.work > header { position: relative; height: 82vh; height: 82svh; min-height: 420px; overflow: clip; }
 .work > header .words { bottom: clamp(26px, 5svh, 64px); }
 .work h1 { max-width: 20ch; font-size: clamp(36px, 6.4vw, 118px); line-height: 0.98; letter-spacing: -0.035em; }
 .work header .when { margin-top: 16px; }
@@ -158,16 +158,20 @@ h2 { font-size: clamp(32px, 4.6vw, 80px); }
 /* ---------- Liquid glass, only on what never scrolls: the menu and the way back (glass.js) ---------- */
 :where(.glass) { position: relative; border: 0; }
 .glass { isolation: isolate; border-radius: 999px; color: var(--ink); background: rgba(6, 8, 12, 0.86); box-shadow: 0 10px 34px rgba(0, 0, 0, 0.35); }
-.glass.clear { background: rgba(6, 8, 12, 0.6); }
+.glass.clear { background: none; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.16); }
 .glass > .bend { position: absolute; z-index: 0; pointer-events: none; }
 .glass > canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; border-radius: inherit; }
 .glass > :not(.bend, canvas) { position: relative; z-index: 3; }
-.glass span { text-shadow: 0 0 10px var(--night), 0 0 4px var(--night), 0 0 2px var(--night); }
+.glass span { text-shadow: 0 0 3px var(--halo, var(--night)), 0 0 1px var(--halo, var(--night)); } /* hugs the letters, leaves the glass clear */
+.glass > canvas.drop { z-index: 1; }
+.glass.clear > canvas.relief { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
 .menu { position: fixed; z-index: 40; left: 50%; top: max(16px, env(safe-area-inset-top)); transform: translateX(-50%); display: flex; padding: 6px; }
-.menu a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 clamp(15px, 1.6vw, 24px); border-radius: 999px; font-size: 17px; font-weight: 550; text-decoration: none; transition: background-color 0.3s ease, color 0.3s ease; }
+.menu a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 clamp(15px, 1.6vw, 24px); border-radius: 999px; font-size: 17px; font-weight: 620; text-decoration: none; transition: background-color 0.3s ease, color 0.3s ease; }
 .menu a:hover { background: rgba(244, 240, 232, 0.14); }
 .menu a[aria-current] { background: var(--fill); color: #0b0a07; }
 .menu a[aria-current] span { text-shadow: none; }
+.menu.liquid a[aria-current], .menu.liquid a:hover { background: none; }
+.menu.liquid a:not([aria-current]):hover span { text-decoration: underline; text-decoration-color: var(--fill); text-decoration-thickness: 2px; }
 .back { position: fixed; z-index: 40; left: var(--edge); top: 22px; display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; font-weight: 550; text-decoration: none; }
 
 @media (max-width: 800px) {
@@ -247,14 +251,14 @@ html[data-theme="blanc"] { --fill: #ecc06c; }
 html[data-theme="blanc"] .ground { --paper: #fff; --ink: #0c0d10; --soft: #4b4e55; --gold: #633f00; --text: #26282d; --rule: rgba(12, 13, 16, 0.2); color-scheme: light; }
 html[data-theme="blanc"] .ground .plan, html[data-theme="blanc"] .ground .plan .words { --ink: #f4f0e8; color: var(--ink); }
 html[data-theme="blanc"] .frame { background: #e7e8ea; }
-html[data-theme="blanc"] .glass { background: rgba(6, 8, 12, 0.88); }
+html[data-theme="blanc"] .glass.clear.on-paper { --ink: #0c0d10; --halo: #fff; }
 html[data-theme="blanc"] .avatar { filter: none; }
 
 /* ---------- Pages of detail: the picture and its caption, the text, and what lives beside it ---------- */
 .work > header { --paper: var(--night); background: var(--paper); }
 html[data-theme="blanc"] .work > header { --paper: #fff; }
 .work > header::after { display: none; }
-.cover { position: absolute; inset: 0; overflow: hidden; border-radius: 34px; transform: scale(1.06); }
+.cover { position: absolute; inset: 0; overflow: clip; }
 .cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 50%, rgba(6, 8, 12, 0.6)); }
 .cover .still { position: absolute; inset: 0; }
 .work > header .words { bottom: clamp(74px, 11svh, 116px); left: calc(var(--edge) + 3vw); }
@@ -279,47 +283,10 @@ html[data-theme="blanc"] .aura i:nth-child(2) { --glow: rgba(120, 160, 240, 0.2)
 .tube i { position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(90deg, color-mix(in srgb, var(--fill) 70%, #fff) 0 22%, var(--fill) 50%, color-mix(in srgb, var(--fill) 72%, #000)); transform-origin: 50% 0; }
 .tube b { position: absolute; inset: 0 2px auto; height: 90px; border-radius: 6px; background: linear-gradient(transparent, rgba(255, 255, 255, 0.75), transparent); }
 .beside { align-self: start; position: sticky; top: max(110px, calc(50svh - 17vw)); display: grid; place-items: center; }
-.drawing { width: min(100%, 68svh); height: auto; fill: none; stroke: var(--gold); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
-.drawing text { fill: var(--ink); stroke: none; font: 600 17px var(--face); }
-.drawing .faint { opacity: 0.28; }
-.drawing .soft { fill: var(--fill); stroke: none; opacity: 0.16; }
-.drawing .dash { stroke-dasharray: 3 9; opacity: 0.6; }
-.drawing .full { fill: var(--fill); stroke: none; }
-.drawing .second { stroke: var(--ink); }
-.drawing .draw { stroke-dasharray: 100; animation: draw 9s linear infinite; }
-@keyframes draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
-.drawing .slide { animation: slide 16s linear infinite; }
-@keyframes slide { to { transform: translateX(-400px); } }
-.key { animation: key 9s ease-in-out infinite; }
-.key-1 { animation-delay: -3s; }
-.key-2 { animation-delay: -6s; }
-@keyframes key { 0%, 60%, 100% { opacity: 1; } 68%, 92% { opacity: 0.22; } }
-.drawing .seal { animation: seal 3s ease-in-out infinite; }
-@keyframes seal { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
-.drawing .load { fill: color-mix(in srgb, var(--fill) 26%, transparent); transform-box: fill-box; transform-origin: 50% 100%; animation: load-a 12s ease-in-out infinite; }
-.drawing .load-1 { animation-name: load-b; }
-.drawing .load-2 { animation-name: load-c; }
-.drawing .load-3 { animation-name: load-b; animation-delay: -6s; }
-.drawing .load-4 { animation-name: load-a; animation-delay: -6s; }
-@keyframes load-a { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(0.8); } }
-@keyframes load-b { 0%, 100% { transform: scaleY(0.72); } 50% { transform: scaleY(0.4); } }
-@keyframes load-c { 0%, 100% { transform: scaleY(0.5); } 50% { transform: scaleY(0.5); } 25%, 75% { transform: scaleY(0.62); } }
-.case .line { stroke-dasharray: 100; animation: case 9s ease-in-out var(--d) infinite both; }
-.case .mark { animation: mark 9s ease var(--d) infinite both; }
-@keyframes case { 0% { stroke-dashoffset: 100; } 14%, 100% { stroke-dashoffset: 0; } }
-@keyframes mark { 0%, 14% { opacity: 0; } 18%, 100% { opacity: 1; } }
-.drawing .sweep { stroke-width: 10; stroke-dasharray: 0 100; opacity: 0.55; animation: sweep 8s ease-in-out infinite; }
-@keyframes sweep { 0% { stroke-dasharray: 0 100; } 55%, 72% { stroke-dasharray: 50 100; } 80%, 100% { stroke-dasharray: 0 100; } }
-.drawing .hand { transform-origin: 200px 170px; animation: hand 8s ease-in-out infinite; }
-@keyframes hand { 0% { transform: rotate(0); } 55%, 72% { transform: rotate(180deg); } 80%, 100% { transform: rotate(360deg); } }
-.drawing .press { transform-box: fill-box; transform-origin: 50% 50%; animation: press 8s ease infinite; }
-@keyframes press { 0%, 68%, 80%, 100% { transform: scale(1); } 73% { transform: scale(0.88); } }
-.drawing .flow { stroke-width: 3; stroke-dasharray: 26 34; animation: flow 3.2s linear infinite; }
-@keyframes flow { to { stroke-dashoffset: -60; } }
-.drawing .ring { stroke-width: 9; stroke-dasharray: var(--share) 100; }
-.drawing.live .ring { animation: ring 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d) both; }
-@keyframes ring { from { stroke-dasharray: 0 100; } }
-.drawing:not(.live), .drawing:not(.live) * { animation-play-state: paused; }
+.drawing { display: block; image-rendering: pixelated; }
+.ground { --sea: #2a5fae; }
+html[data-theme="crepuscule"] .ground { --sea: #7a4aa8; }
+html[data-theme="blanc"] .ground { --sea: #7fb2ea; }
 
 @media (prefers-reduced-motion: no-preference) {
   .aura i { animation: breathe 26s ease-in-out infinite alternate; }
@@ -330,9 +297,11 @@ html[data-theme="blanc"] .aura i:nth-child(2) { --glow: rgba(120, 160, 240, 0.2)
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    /* The corners are rounded from the start, but outside the screen: stepping back brings them in */
-    .cover { animation: frame linear both; animation-duration: 1ms; animation-timeline: scroll(root); animation-range: 0 74svh; }
-    @keyframes frame { from { transform: scale(1.06); } to { transform: scale(0.9); } }
+    /* A light step back, over before half of the picture has gone; the corners grow with it (scaled, never repainted) */
+    .cover { animation: frame linear both; animation-duration: 1ms; animation-timeline: scroll(root); animation-range: 0 34svh; }
+    @keyframes frame { to { transform: scale(0.955); } }
+    .corner { animation: corner linear both; animation-duration: 1ms; animation-timeline: scroll(root); animation-range: 0 34svh; }
+    @keyframes corner { to { transform: scale(1); } }
     .spread { view-timeline: --reading block; }
     .tube i { animation: fill linear both; animation-duration: 1ms; animation-timeline: --reading; animation-range: cover 22% cover 82%; }
     @keyframes fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
@@ -341,25 +310,32 @@ html[data-theme="blanc"] .aura i:nth-child(2) { --glow: rgba(120, 160, 240, 0.2)
     .photos img { animation: settle linear both; animation-duration: 1ms; animation-timeline: view(); animation-range: cover 0% cover 100%; }
     @keyframes settle { from { transform: scale(1.18); } to { transform: scale(1); } }
     .read h3, .read p, .read .status, .figures > div { animation: rise linear both; animation-duration: 1ms; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    /* What is short and heavy melts away just before the clear menu, so that its labels stay readable */
+    .cover h1, .cover .when, .cover .cta, .cover > .credit { animation: melt linear both; animation-duration: 1ms; animation-timeline: view(block 84px 0px); animation-range: exit -70px exit 30px; }
+    .read h3, .figures > div { animation: rise linear both, melt linear forwards; animation-duration: 1ms; animation-timeline: view(), view(block 84px 0px); animation-range: entry 0% entry 90%, exit -40px exit 24px; }
+    @keyframes melt { from { opacity: 1; } to { opacity: 0; } }
     @keyframes rise { from { opacity: 0.15; transform: translateY(26px); } to { opacity: 1; transform: none; } }
   }
 }
 .player { border-radius: 26px; }
-@supports not (animation-timeline: view()) { .cover { border-radius: 0; transform: none; } .tube i { transform: scaleY(1); } }
-@media (prefers-reduced-motion: reduce) { .cover { border-radius: 0; transform: none; } .drawing * { animation: none !important; } }
+@supports not (animation-timeline: view()) { .tube i { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { }
 
 @media (max-width: 800px) {
-  .cover { border-radius: 26px; }
   .spread { grid-template-columns: 8px minmax(0, 1fr); gap: 0 20px; }
   .beside { grid-column: 1 / 3; grid-row: 1; position: static; padding-bottom: 40px; }
   .tube, .read { grid-row: 2; }
-  .drawing { width: min(72vw, 38svh); }
   .cover > .credit { font-size: 13px; line-height: 1.35; }
 }
 .brief { align-self: center; padding-block: 5vh; font-size: clamp(19px, 1.5vw, 28px); }
 .brief h3 { font-size: clamp(26px, 2.6vw, 46px); }
 .read .figures { grid-template-columns: minmax(0, 1fr); padding: 0; }
-.drawing-bac text { stroke: var(--paper); stroke-width: 9; paint-order: stroke; }
 @media (prefers-reduced-motion: reduce) { .aura i { transform: scale(4); } }
 .work .words::before { left: calc((var(--edge) + 3vw) * -1); }
 .cover { background: #06080c; }
+.corner { --at: 100% 100%; position: absolute; z-index: 3; left: -1px; top: -1px; width: 32px; height: 32px; background: radial-gradient(circle at var(--at), transparent 31px, var(--paper) 32px); transform: scale(0); transform-origin: 0 0; }
+.corner:nth-of-type(even) { --at: 0 100%; left: auto; right: -1px; transform-origin: 100% 0; }
+.corner:nth-of-type(n + 3) { --at: 100% 0; top: auto; bottom: -1px; transform-origin: 0 100%; }
+.corner:nth-of-type(4) { --at: 0 0; transform-origin: 100% 100%; }
+/* The menu is clear: the shade that makes it readable belongs to the pictures, over their whole width */
+.cover::before, .plan::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 190px; pointer-events: none; background: linear-gradient(rgba(6, 8, 12, 0.62), rgba(6, 8, 12, 0.5) 40%, transparent); }
